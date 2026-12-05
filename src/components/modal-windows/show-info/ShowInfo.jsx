@@ -3,6 +3,7 @@ import styles from './ShowInfo.module.scss'
 import { ElementContext } from '../../../providers/ElementProvider';
 import { AnimatePresence, FlatTree, motion, useMotionValue } from 'framer-motion';
 import { QRCodeSVG } from 'qrcode.react';
+import { roomQrUrl } from '../../../functions/lessons/currentLesson.js';
 
 function ShowInfo({isShow, header, sticker, info, onCloseWindow, room}){
     const { theme, setElementColors } = useContext(ElementContext);
@@ -37,7 +38,7 @@ function ShowInfo({isShow, header, sticker, info, onCloseWindow, room}){
                         </div>
                         <div className={styles['content']}>
                             <QRCodeSVG 
-                                value={`http://sgp.kstu.kg/kstu/${room}`} // Сама ссылка или текст
+                                value={roomQrUrl(room)} // Сама ссылка или текст
                                 size={350}               // Размер в пикселях
                                 bgColor={'#fff'}      // Цвет фона (белый)
                                 fgColor={'#000'}      // Цвет самих квадратиков (можно задать фирменный цвет)
