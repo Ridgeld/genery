@@ -1,14 +1,14 @@
 import React, { useContext, useEffect, useState } from 'react';
-import styles from './Timetable.module.scss';
+import styles from './Schedule.module.scss';
 import { ElementContext } from '../../providers/ElementProvider.jsx';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { db } from '../../../firebase.js';
 import { useAuth } from '../../providers/Authprovired.jsx';
 import { useNavigate } from 'react-router-dom';
-import RemoveBody from './RemoveBody.jsx';
 import AlertNotification from '../../components/notifictions/AlertNotification/AlertNotification.jsx';
 import AddTimetable from '../../components/modal-windows/add/timetable/AddTimetable.jsx';
 import InitialTimetable from './InitialTimetable.js';
+import { WeekStrip, LessonRow, CheckIcon, PenIcon, TrashIcon, PlusIcon, lessonTitle } from './ScheduleParts.jsx';
 
 function isLightColor(color) {
     if (!color) return false;
@@ -29,10 +29,10 @@ function isLightColor(color) {
     return false;
 }
 
-function EditTimetable({ id, handleEdit }) {
+function EditTimetable({ id, handleEdit, initialDay = 0 }) {
     const { theme, setElementColors } = useContext(ElementContext);
     const [timetable, setTimetable] = useState([]);
-    const [activeDay, setActiveDay] = useState(0);
+    const [activeDay, setActiveDay] = useState(initialDay);
     const [isShow, setIsShow] = useState(false);
     const [editLesson, setEditLesson] = useState(null);
     const [alertProp, setAlertProp] = useState({
@@ -103,7 +103,8 @@ function EditTimetable({ id, handleEdit }) {
             background: theme.background_color
         });
         document.body.style.background = theme.background_color;
-    }, [theme, setElementColors, handleEdit]);
+        // handleEdit пересоздаётся у родителя на каждом рендере, поэтому в зависимостях только тема
+    }, [theme]);
 
     const removeLesson = async (dayIndex, lessonIndex) => {
         const updatedTimetable = [...timetable];
@@ -138,15 +139,22 @@ function EditTimetable({ id, handleEdit }) {
         setTimetable(updatedTimetable);
     };
 
-    const getDateForDay = (dayIndex) => {
-        const currentDate = new Date();
-        const currentDay = currentDate.getDay(); // 0 (Sun) - 6 (Sat)
-        const normalizedDay = currentDay === 0 ? 6 : currentDay - 1;
-        const diff = dayIndex - normalizedDay;
-        const targetDate = new Date(currentDate);
-        targetDate.setDate(currentDate.getDate() + diff);
-        return targetDate.toLocaleDateString('ru-RU', { day: 'numeric' });
+    const askRemove = (lesson, lessonIndex) => {
+        setAlertProp({
+            isShow: true,
+            title: 'Удалить урок?',
+            text: `«${lessonTitle(lesson)}» в ${lesson.timeStart} исчезнет из расписания`,
+            firstButtonName: 'Отмена',
+            secondButtonName: 'Удалить',
+            firstButtonOnClick: () => setAlertProp((p) => ({ ...p, isShow: false })),
+            secondButtonOnClick: async () => {
+                setAlertProp((p) => ({ ...p, isShow: false }));
+                await removeLesson(activeDay, lessonIndex);
+            }
+        });
     };
+
+    const lessons = (timetable && timetable[activeDay]?.lessons) || [];
 
     return (
         <>
@@ -170,77 +178,65 @@ function EditTimetable({ id, handleEdit }) {
                 onSaveSuccess={handleSaveSuccess}
             />
 
-            {/* Days of week selector */}
-            <div className={styles.week}>
-                {timetable && timetable.length > 0 && timetable.map((dayData, index) => (
-                    <div
-                        key={index}
-                        onClick={() => setActiveDay(index)}
-                        className={`${styles['day']} ${activeDay === index ? styles['active'] : ''}`}
-                        style={{
-                            background: activeDay === index ? theme.first_color : theme.element_first_color,
-                            color: activeDay === index ? theme.text_third_color : theme.text_first_color,
-                        }}
-                    >
-                        {dayData.day}
-                        <div className={styles['day-date']}>{getDateForDay(index)}</div>
-                    </div>
-                ))}
-            </div>
-
-            {/* Lessons list with edit and remove actions */}
-            <div className={styles['lessons-container']}>
-                {timetable && timetable.length > 0 && timetable[activeDay] && (
-                    <>
-                        {timetable[activeDay].lessons?.map((lesson, lessonIndex) => (
-                            <RemoveBody
-                                key={lessonIndex}
-                                color={lesson.color}
-                                backgroundColor={theme.element_first_color}
-                                circleBackgroundColor={theme.first_color}
-                                arrowColor={isLightColor(lesson.color) ? "#0A0B10" : '#fff'}
-                                textColor={theme.text_first_color}
-                                lessonName={lesson.name}
-                                lessonTimeStart={lesson.timeStart}
-                                lessonTimeEnd={lesson.timeEnd}
-                                lessonRoom={lesson.room}
-                                onRemove={() => removeLesson(activeDay, lessonIndex)}
-                                onEdit={() => handleOpenEdit(lesson, lessonIndex)}
-                            />
-                        ))}
-
-                        {/* Add lesson button */}
-                        <div
-                            className={styles['add-body']}
-                            style={{
-                                border: `1px solid ${theme.element_first_color}`,
-                                background: theme.background_color,
-                                cursor: 'pointer'
-                            }}
-                            onClick={handleOpenAdd}
+            <div className={styles.screen} style={{ color: theme.text_first_color }}>
+                {/* Шапка */}
+                <div className={`${styles.card} ${styles.header}`} style={{ background: theme.element_first_color }}>
+                    <div className={styles['header-top']}>
+                        <div className={styles.chip} style={{ background: theme.element_second_color }}>Редактирование</div>
+                        <div className={styles.spacer} />
+                        <button
+                            className={`${styles['icon-button']} ${styles.large}`}
+                            style={{ background: theme.first_color }}
+                            onClick={handleEdit}
+                            aria-label="Готово"
                         >
-                            <div
-                                className={styles['circle']}
-                                style={{ background: theme.element_first_color }}
-                            >
-                                <svg width="17" height="17" viewBox="0 0 17 17" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M8.5 1L8.5 8.5M8.5 16L8.5 8.5M8.5 8.5L16 8.5M8.5 8.5L1 8.5" stroke={theme.text_first_color} strokeWidth="2" strokeLinecap="round" />
-                                </svg>
-                            </div>
-                        </div>
-                    </>
-                )}
+                            <CheckIcon color="#fff" />
+                        </button>
+                    </div>
+                    <div className={styles.title}>Расписание</div>
+                    <div className={styles['edit-hint']}>Нажмите на урок, чтобы изменить его</div>
+                </div>
 
-                <button
-                    className={styles['button']}
-                    style={{
-                        background: theme.first_color,
-                        color: theme.text_third_color || '#fff'
-                    }}
-                    onClick={handleEdit}
-                >
-                    Готово
-                </button>
+                <WeekStrip timetable={timetable} activeDay={activeDay} onSelect={setActiveDay} theme={theme} />
+
+                {lessons.map((lesson, lessonIndex) => (
+                    <LessonRow
+                        key={lessonIndex}
+                        lesson={lesson}
+                        theme={theme}
+                        onClick={() => handleOpenEdit(lesson, lessonIndex)}
+                    >
+                        <div className={styles['row-actions']}>
+                            <button
+                                className={styles['icon-button']}
+                                style={{ background: theme.element_second_color }}
+                                onClick={(e) => { e.stopPropagation(); handleOpenEdit(lesson, lessonIndex); }}
+                                aria-label="Изменить урок"
+                            >
+                                <PenIcon color={theme.text_first_color} size={18} />
+                            </button>
+                            <button
+                                className={styles['icon-button']}
+                                style={{ background: theme.element_second_color }}
+                                onClick={(e) => { e.stopPropagation(); askRemove(lesson, lessonIndex); }}
+                                aria-label="Удалить урок"
+                            >
+                                <TrashIcon color={theme.third_color && theme.third_color.startsWith('#') ? theme.third_color : '#FF4365'} />
+                            </button>
+                        </div>
+                    </LessonRow>
+                ))}
+
+                {timetable && timetable.length > 0 && (
+                    <button
+                        className={styles['add-lesson']}
+                        style={{ borderColor: theme.element_second_color, color: theme.text_first_color }}
+                        onClick={handleOpenAdd}
+                        aria-label="Добавить урок"
+                    >
+                        <PlusIcon color={theme.text_first_color} />
+                    </button>
+                )}
             </div>
         </>
     );

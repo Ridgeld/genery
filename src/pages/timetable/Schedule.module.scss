@@ -1,0 +1,341 @@
+// Экран расписания: модульная сетка из карточек (макет «04 · Расписание» в Figma)
+// Правила: без теней, без эмодзи, иконки вместо текстовых кнопок, шрифт Noto Sans.
+
+.screen {
+    margin-top: 60px;
+    margin-bottom: 110px;
+    width: calc(100% - 16px);
+    max-width: 480px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-family: 'Noto Sans', sans-serif;
+
+    font-weight: 400;
+
+    // В index.scss стоит * { font-weight: bold }, здесь возвращаем наследование
+    * {
+        font-family: 'Noto Sans', sans-serif;
+        font-weight: inherit;
+    }
+
+    // Появление карточек одна за другой
+    > * {
+        animation: rise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+    @for $i from 1 through 14 {
+        > *:nth-child(#{$i}) {
+            animation-delay: #{($i - 1) * 0.04}s;
+        }
+    }
+}
+
+.card {
+    border-radius: 32px;
+    padding: 20px;
+    box-sizing: border-box;
+    width: 100%;
+}
+
+// Шапка
+.header {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 22px;
+}
+.header-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 100px;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+.spacer {
+    flex: 1;
+}
+.title {
+    font-size: 44px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.03em;
+}
+.subtitle {
+    font-size: 15px;
+    font-weight: 400;
+}
+
+// Круглая кнопка-иконка
+.icon-button {
+    border: none;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    cursor: pointer;
+    padding: 0;
+    transition: transform 0.2s ease;
+    &:active {
+        transform: scale(0.92);
+    }
+    &.large {
+        width: 48px;
+        height: 48px;
+    }
+}
+
+// Дни недели
+.week {
+    display: flex;
+    gap: 4px;
+    padding: 8px;
+}
+.day {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 10px 0;
+    border: 2px solid transparent;
+    border-radius: 24px;
+    cursor: pointer;
+    transition: background 0.25s ease, color 0.25s ease;
+}
+.day-name {
+    font-size: 12px;
+    font-weight: 500;
+    opacity: 0.7;
+}
+.day-date {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+}
+// Главная карточка «Сейчас»
+.now {
+    display: flex;
+    flex-direction: column;
+    padding: 22px;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+}
+.now-rive {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    pointer-events: none;
+}
+.empty-rive {
+    width: 100%;
+    height: 180px;
+}
+.now-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.now-name {
+    margin-top: 56px;
+    font-size: 48px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    word-break: break-word;
+}
+.now-meta {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 20px;
+    font-weight: 500;
+    opacity: 0.85;
+}
+.room {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+.progress {
+    margin-top: 18px;
+    width: 100%;
+    height: 6px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.25);
+    overflow: hidden;
+}
+.progress-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: #fff;
+    transition: width 0.6s ease;
+}
+.now-hint {
+    margin-top: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    opacity: 0.85;
+}
+
+// Компактные плитки
+.tiles {
+    display: flex;
+    gap: 4px;
+}
+.tile {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 14px 18px;
+    border-radius: 24px;
+}
+.tile-label {
+    font-size: 12px;
+    font-weight: 500;
+    opacity: 0.6;
+}
+.tile-value {
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+// Список уроков
+.list-title {
+    padding: 16px 20px 8px;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+.lesson {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 16px 16px 20px;
+    border-radius: 28px;
+    box-sizing: border-box;
+    width: 100%;
+    border: 2px solid transparent;
+    cursor: pointer;
+    user-select: none;
+    transition: opacity 0.25s ease;
+    &.past {
+        opacity: 0.45;
+    }
+}
+.lesson-time {
+    width: 60px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+}
+.lesson-start {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+.lesson-end {
+    font-size: 13px;
+    font-weight: 400;
+    opacity: 0.55;
+}
+.lesson-color {
+    width: 4px;
+    height: 40px;
+    border-radius: 2px;
+    flex-shrink: 0;
+}
+.lesson-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.lesson-name {
+    font-size: 17px;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.lesson-room {
+    font-size: 13px;
+    font-weight: 400;
+    opacity: 0.55;
+}
+.empty {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 28px 20px;
+    font-size: 15px;
+    font-weight: 400;
+}
+.empty-title {
+    font-size: 22px;
+    font-weight: 700;
+}
+
+// Экран редактирования
+.edit-hint {
+    font-size: 15px;
+    font-weight: 400;
+    opacity: 0.6;
+}
+.row-actions {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+}
+.add-lesson {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 20px;
+    border-radius: 28px;
+    border: 2px dashed;
+    background: transparent;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+@keyframes rise {
+    from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .screen > * {
+        animation: none;
+    }
+}
