@@ -1,0 +1,119 @@
+// Сетка главного экрана: те же колонки, что были в Menu.module.scss, плюс размеры плиток
+$cell: 147px;
+
+.grid {
+    margin: 20px auto 0;
+    display: grid;
+    justify-content: center;
+    grid-template-columns: repeat(2, $cell);
+    grid-template-rows: auto;          // первая строка — панель с кнопкой настройки
+    grid-auto-rows: $cell;
+    grid-auto-flow: row dense;         // плитки 1x1 заполняют дыры рядом с 2x2
+    gap: 10px;
+    width: 90%;
+}
+
+@mixin columns($count, $size) {
+    grid-template-columns: repeat($count, $size);
+    grid-auto-rows: $size;
+}
+@media (min-width: 700px)  { .grid { @include columns(3, 150px); } }
+@media (min-width: 850px)  { .grid { @include columns(4, 160px); } }
+@media (min-width: 1100px) { .grid { @include columns(5, 165px); } }
+@media (min-width: 1300px) { .grid { @include columns(6, 165px); } }
+@media (min-width: 1500px) { .grid { @include columns(7, 165px); } }
+@media (min-width: 1700px) { .grid { @include columns(8, 165px); } }
+@media (min-width: 1900px) { .grid { @include columns(9, 165px); } }
+
+.toolbar {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.toolbar-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.tile {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    border-radius: 20px;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+
+    // Содержимое (Block, InfoBlock, виджеты) растягиваем на всю ячейку
+    > :first-child {
+        box-sizing: border-box;
+        width: 100% !important;
+        height: 100% !important;
+        grid-column: auto !important;
+    }
+}
+
+.size-1x1 { grid-column: span 1; grid-row: span 1; }
+.size-2x1 { grid-column: span 2; grid-row: span 1; }
+.size-2x2 { grid-column: span 2; grid-row: span 2; }
+
+.editing {
+    touch-action: none;   // палец двигает плитку, а не прокручивает страницу
+    cursor: grab;
+    animation: wiggle 0.32s ease-in-out infinite alternate;
+
+    &:nth-child(2n) { animation-delay: -0.16s; }
+}
+
+.dragging {
+    z-index: 30;
+    cursor: grabbing;
+    animation: none;
+    opacity: 0.92;
+}
+
+@keyframes wiggle {
+    from { rotate: -0.6deg; }
+    to   { rotate: 0.6deg; }
+}
+
+// Прозрачный слой поверх плитки: в режиме редактирования нажатие не открывает раздел
+.shield {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    border-radius: inherit;
+}
+
+.control {
+    position: absolute;
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.control-size {
+    top: 8px;
+    right: 8px;
+}
+
+.control-remove {
+    top: 8px;
+    left: 8px;
+}
