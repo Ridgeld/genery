@@ -3,7 +3,6 @@ import styles from './Messenger.module.scss';
 import { useAuth } from "../../providers/Authprovired.jsx";
 import themes from '../settings/Themes.js';
 import { ElementContext } from '../../providers/ElementProvider.jsx';
-import {motion } from 'framer-motion'
 import parser from 'html-react-parser';
 
 function MessageContainer({messages, backgroundColor,textColor, date, photoClick }) {
@@ -77,11 +76,10 @@ function MessageContainer({messages, backgroundColor,textColor, date, photoClick
                     <div className={styles['images-body']}>
                         <div className={styles[`images-wrapper_${message.photos.length}`]}>
                             {message.photos.map((image, index)=> (
-                                <motion.div className={styles[`image_${index}`]}
-                                whileTap={{scale: 1.5}}>
+                                <div className={styles[`image_${index}`]}>
                                     <img src={image}
                                     onClick={() => handlePhotoClick(message.photos, index)}/> 
-                                </motion.div>
+                                </div>
                             ))}
                         </div>
                     </div> }

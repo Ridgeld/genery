@@ -4,7 +4,7 @@ import { useAuth } from "../../providers/Authprovired.jsx";
 import { doc, updateDoc, arrayUnion, arrayRemove  } from "firebase/firestore"; 
 import { db } from '../../../firebase.js';
 import { ElementContext } from '../../providers/ElementProvider.jsx';
-import { AnimatePresence, motion } from 'framer-motion';
+import LikeIcon from './LikeIcon.jsx';
 import parser from 'html-react-parser';
 import DropMenu from '../../components/modal-windows/drop-menu/DropMenu.jsx';
 import { useNavigate } from 'react-router-dom';
@@ -252,24 +252,9 @@ function Post({postId, userPhoto, groupOwnerId, userId, userName, postData, post
                         <div className={styles['images-body']}>
                             <div className={styles[`images-wrapper_${postPhotos.length}`]}>
                                 {postPhotos.map((image, index)=> (
-                                    // <motion.div className={styles[`image_${index}`]}
-                                    // whileTap={{scale: 1.5, overflow:'none'}}
-                                    // transition={{ type: 'spring', stiffness: 300, damping: 20 }}>
-                                    //     <motion.img src={image}
-                                    //         onClick={() => handlePhotoClick(postPhotos, index)}
-                                    //         layoutId="image"
-                                    //     /> 
-                                    // </motion.div>
-
-                                    <div className={styles[`image_${index}`]}>
-                                        <AnimatePresence>
-                                            <motion.img src={image}
-                                                onClick={() => handlePhotoClick(postPhotos, index, postId)}
-                                                layoutId={`image-${postId}-${index}`}
-                                                layout transition={{ type: 'spring', stiffness: 180, damping: 16 }}
-                                
-                                            /> 
-                                        </AnimatePresence>
+                                    <div key={index} className={styles[`image_${index}`]}>
+                                        <img src={image} alt=""
+                                            onClick={() => handlePhotoClick(postPhotos, index, postId)}/>
                                     </div>
                                 ))}
                             </div>
@@ -300,31 +285,7 @@ function Post({postId, userPhoto, groupOwnerId, userId, userName, postData, post
                         background: theme.third_color
                     }}
                     onClick={handleLike}>
-                    <motion.svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            viewBox="0 0 36 32"
-                            fill="none"
-                            initial={{ scale: 0, opacity: 0 }}
-                            animate={{ scale: 1, opacity: 1 }}
-                            whileTap={{scale: 3, opacity: 0.5 }}
-                        >
-                        {like ? (
-                            <motion.path
-                                key="heart-filled"
-                                d="M32.175 17.0824L18.0158 31L3.85639 17.0824C2.92246 16.1805 2.18681 15.0964 1.69577 13.8984C1.20474 12.7004 0.968955 11.4145 1.00327 10.1216C1.03758 8.82878 1.34126 7.55698 1.89515 6.3863C2.44906 5.21564 3.24119 4.17148 4.22167 3.31958C5.20216 2.46766 6.34977 1.82646 7.59221 1.43635C8.83465 1.04624 10.145 0.915671 11.4408 1.05285C12.7367 1.19004 13.9898 1.59201 15.1213 2.23346C16.2529 2.87491 17.2384 3.74194 18.0158 4.77994C18.7964 3.74948 19.783 2.89001 20.9139 2.25538C22.0446 1.62074 23.2952 1.22458 24.5873 1.09168C25.8796 0.958777 27.1854 1.09201 28.4233 1.48303C29.6612 1.87405 30.8045 2.51445 31.7815 3.36414C32.7585 4.21383 33.5483 5.25452 34.1015 6.42108C34.6546 7.58763 34.9592 8.85495 34.9962 10.1437C35.0331 11.4325 34.8015 12.7149 34.3162 13.9108C33.8307 15.1066 33.1018 16.1903 32.175 17.0936"
-                                fill={theme.text_first_color}
-                            />
-                        ) : (
-                            <motion.path
-                                key="heart-outline"
-                                d="M32.175 17.0824L18.0158 31L3.85639 17.0824C2.92246 16.1805 2.18681 15.0964 1.69577 13.8984C1.20474 12.7004 0.968955 11.4145 1.00327 10.1216C1.03758 8.82878 1.34126 7.55698 1.89515 6.3863C2.44906 5.21564 3.24119 4.17148 4.22167 3.31958C5.20216 2.46766 6.34977 1.82646 7.59221 1.43635C8.83465 1.04624 10.145 0.915671 11.4408 1.05285C12.7367 1.19004 13.9898 1.59201 15.1213 2.23346C16.2529 2.87491 17.2384 3.74194 18.0158 4.77994C18.7964 3.74948 19.783 2.89001 20.9139 2.25538C22.0446 1.62074 23.2952 1.22458 24.5873 1.09168C25.8796 0.958777 27.1854 1.09201 28.4233 1.48303C29.6612 1.87405 30.8045 2.51445 31.7815 3.36414C32.7585 4.21383 33.5483 5.25452 34.1015 6.42108C34.6546 7.58763 34.9592 8.85495 34.9962 10.1437C35.0331 11.4325 34.8015 12.7149 34.3162 13.9108C33.8307 15.1066 33.1018 16.1903 32.175 17.0936"
-                                stroke={theme.text_first_color}
-                                strokeWidth="3"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                            />
-                        )}
-                    </motion.svg>
+                    <LikeIcon liked={like} color={theme.text_first_color}/>
                 </div>
                 <div className={styles['like-count']}
                     style={{

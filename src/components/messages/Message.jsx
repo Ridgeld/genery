@@ -4,7 +4,6 @@ import { useAuth } from "../../providers/Authprovired";
 import { ElementContext, useTheme } from '../../providers/ElementProvider.jsx';
 import ChatHeader from "../../components/chatHeader/ChatHeader.jsx";
 import parsedText from "../../functions/parsed-text/parsedText.jsx";
-import { motion } from 'framer-motion';
 import parser from 'html-react-parser';
 
 
@@ -71,11 +70,10 @@ export default function Message({userId, userName, nameColor, userPhoto,photos,h
                         }}>
                         <div className={styles[`images-wrapper_${photos.length}`]}>
                             {photos.map((image, index)=> (
-                                <motion.div className={styles[`image_${index}`]}
-                                    whileTap={{scale: 1.5}}>
+                                <div className={styles[`image_${index}`]}>
                                         <img src={image}
                                         onClick={() => handlePhotoClick(photos, index)}/> 
-                                </motion.div>
+                                </div>
                             ))}
                         </div>
                     </div> }
@@ -124,11 +122,10 @@ export default function Message({userId, userName, nameColor, userPhoto,photos,h
                     <div className={styles['images-body']}>
                         <div className={styles[`images-wrapper_${photos.length}`]}>
                             {photos.map((image, index)=> (
-                                <motion.div className={styles[`image_${index}`]}
-                                    whileTap={{scale: 1.5}}>
+                                <div className={styles[`image_${index}`]}>
                                         <img src={image}
                                         onClick={() => handlePhotoClick(photos, index)}/> 
-                                </motion.div>
+                                </div>
                             ))}
                         </div>
                     </div> }

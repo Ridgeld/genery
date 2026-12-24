@@ -1,6 +1,6 @@
 import React, { useContext } from 'react';
 import styles from './DropMenu.module.scss';
-import {motion} from 'framer-motion';
+import { Motion } from '../../../motion/Motion.jsx';
 import { ElementContext } from '../../../providers/ElementProvider';
 import items from './DropMenu';
 import parse from "html-react-parser";
@@ -13,18 +13,11 @@ function DropMenu({isShow, onClick}){
         onClick(id)
     };
 
-    const variants = {
-        open: { opacity: 1, scale: 1 },
-        closed: { opacity: 0, scale: 0 },
-    }
-
     return(
-        <motion.div className={styles['body']}
-            animate={isShow ? "open" : "closed"}
-            variants={variants}
-            transition={{
-                duration: 0.1
-            }}
+        <Motion className={styles['body']}
+            show={isShow}
+            from={{ autoAlpha: 0, scale: 0.85 }}
+            duration={0.2}
             style={{
                 background: theme.element_second_color,
                 boxShadow: `0 5px 10px 5px ${theme.shadow_color}`,
@@ -55,7 +48,7 @@ function DropMenu({isShow, onClick}){
                     </div>
                 )   
             })}
-        </motion.div>
+        </Motion>
     )
 }
 export default DropMenu

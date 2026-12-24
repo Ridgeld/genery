@@ -1,10 +1,10 @@
 // Командное меню (Ctrl+K / Cmd+K / «/»): любое действие панели с клавиатуры.
 // commands: [{ id, group, label, hint, icon, keywords, run }]
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
 import s from './AdminDashboard.module.scss';
 import Icon from './AdminIcons.jsx';
-import { EASE } from './motion.jsx';
+import { Motion, Presence } from '../../motion/Motion.jsx';
+import Pill from '../../motion/Pill.jsx';
 
 const norm = (t) => String(t || '').toLowerCase().replace(/ё/g, 'е');
 
@@ -58,24 +58,21 @@ export default function CommandMenu({ open, onClose, commands }) {
   let lastGroup = null;
 
   return (
-    <AnimatePresence>
+    <Presence>
       {open && (
-        <motion.div
+        <Motion
+          key="commands"
           className={s.cmdScrim}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.15 }}
+          from={{ opacity: 0 }}
+          duration={0.15}
           onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
         >
-          <motion.div
+          <Motion
             className={s.cmd}
             role="dialog"
             aria-label="Команды"
-            initial={{ opacity: 0, y: -12, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -8, scale: 0.98 }}
-            transition={{ duration: 0.18, ease: EASE }}
+            from={{ opacity: 0, y: -12, scale: 0.98 }}
+            duration={0.18}
           >
             <div className={s.cmdInput}>
               <Icon name="search" size={18} />
@@ -104,7 +101,7 @@ export default function CommandMenu({ open, onClose, commands }) {
                     onMouseMove={() => setActive(i)}
                     onClick={() => run(c)}
                   >
-                    {i === active && <motion.span layoutId="cmdHL" className={s.cmdHL} transition={{ duration: 0.12 }} />}
+                    {i === active && <Pill group="commands" className={s.cmdHL} duration={0.14} />}
                     <span className={s.cmdIcon}>{c.iconNode || <Icon name={c.icon || 'arrow'} size={16} />}</span>
                     <span className={s.cmdLabel}>{c.label}</span>
                     {c.hint && <span className={s.cmdHint}>{c.hint}</span>}
@@ -117,9 +114,9 @@ export default function CommandMenu({ open, onClose, commands }) {
               <span><kbd>Enter</kbd> выполнить</span>
               <span><kbd>Ctrl</kbd><kbd>K</kbd> открыть из любого места</span>
             </div>
-          </motion.div>
-        </motion.div>
+          </Motion>
+        </Motion>
       )}
-    </AnimatePresence>
+    </Presence>
   );
 }

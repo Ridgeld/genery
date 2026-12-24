@@ -3,7 +3,6 @@ import styles from './Downloads.module.scss'
 import { getDownloadURL, ref } from 'firebase/storage';
 import { storage } from '../../../firebase';
 import { ElementContext } from '../../providers/ElementProvider.jsx';
-import { color } from 'framer-motion';
 
 function RemoveBody({color, name, url, id, onDelete}){
     const {theme, elementColors, setElementColors } = useContext(ElementContext);

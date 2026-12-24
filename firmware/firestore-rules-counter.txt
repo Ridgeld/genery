@@ -1,7 +1,9 @@
 // Полные правила Firestore проекта Genery со счётчиками людей.
 // Вставить целиком в Firebase Console -> Firestore Database -> Rules -> Publish.
 // ВАЖНО: публикуйте после того, как все платы обновятся до прошивки 0.6.0.
+// Без раздела widgetSync синхронизация виджетов не включится: приложение проверяет, что чужие данные закрыты.
 
+rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -29,14 +31,24 @@ service cloud.firestore {
     }
 
     // Чтение — всё приложение, как раньше (включая поиск по collectionGroup)
-    match /{document=**} {
+    // КРОМЕ widgetSync: там личные виджеты (траты, заметки, дела)
+    match /{collection}/{rest=**} {
+      allow read: if isUser() && collection != 'widgetSync';
+    }
+    // Поиск людей: запрос collectionGroup('info') по профилям users/{uid}/info
+    match /{path=**}/info/{doc} {
       allow read: if isUser();
+    }
+
+    // Виджеты и главная пользователя (синхронизация между устройствами): только владелец
+    match /widgetSync/{uid} {
+      allow read, write: if isUser() && request.auth.uid == uid;
     }
 
     // Запись — всё приложение, как раньше, КРОМЕ служебных коллекций счётчиков
     match /{collection}/{rest=**} {
       allow write: if isUser()
-        && !(collection in ['admins', 'devices', 'canteens', 'firmware', 'deviceClaims']);
+        && !(collection in ['admins', 'devices', 'canteens', 'firmware', 'deviceClaims', 'widgetSync']);
     }
 
     // Сотрудники: меняет только суперадмин (на сайте). Первого суперадмина создают в консоли.

@@ -1,0 +1,256 @@
+// Плитка кастомного виджета. Цвет, шрифт, скругление и отступы приходят из конфига.
+// Без теней: глубину дают только цвет и зерно.
+.tile {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    transition: background-color 0.35s ease, color 0.35s ease, border-radius 0.35s ease, padding 0.35s ease;
+
+    &, * {
+        font-family: var(--widget-font);
+    }
+
+    button {
+        color: inherit;
+        cursor: pointer;
+    }
+}
+
+.clickable { cursor: pointer; }
+.outlined { outline: 2px solid color-mix(in srgb, currentColor 12%, transparent); outline-offset: -2px; }
+
+.grain {
+    position: absolute;
+    inset: 0;
+    opacity: 0.32;
+    mix-blend-mode: overlay;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.glyph {
+    position: absolute;
+    display: flex;
+    width: 34px;
+    height: 34px;
+
+    svg { width: 100%; height: 100%; }
+}
+.size-2x2 .glyph { width: 52px; height: 52px; }
+
+.caption {
+    position: relative;
+    font-weight: 600;
+    line-height: 1.25;
+    max-width: calc(100% - 60px);
+}
+
+.content {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+}
+
+.layout-bottom .content { justify-content: flex-end; }
+.layout-center .content { justify-content: center; }
+.layout-top .content { justify-content: flex-start; }
+
+.align-left { text-align: left; .content { align-items: flex-start; } }
+.align-center { text-align: center; .content { align-items: center; } .caption { align-self: center; } }
+.align-right { text-align: right; .content { align-items: flex-end; } .caption { align-self: flex-end; } }
+
+.value {
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+}
+
+.title {
+    max-width: 100%;
+    font-weight: 600;
+    line-height: 1.2;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}
+.align-left .besideAction { box-sizing: border-box; padding-right: 42px; }
+.align-right .besideAction { box-sizing: border-box; padding-left: 42px; }
+
+.sub {
+    margin-top: 4px;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.3;
+}
+.size-2x2 .sub { font-size: 16px; }
+
+.action {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: color-mix(in srgb, currentColor 18%, transparent);
+    transition: transform 0.15s ease;
+
+    // Палец попадает, даже если нажал чуть мимо
+    &::after { content: ''; position: absolute; inset: -6px; }
+    &:active { transform: scale(0.9); }
+}
+
+.progress {
+    width: 100%;
+    max-width: calc(100% - 52px);
+    height: 8px;
+    margin-top: 8px;
+    border-radius: 4px;
+    background: color-mix(in srgb, currentColor 22%, transparent);
+    overflow: hidden;
+
+    div {
+        height: 100%;
+        border-radius: 4px;
+        background: currentColor;
+        transition: width 0.3s ease;
+    }
+}
+.align-center .progress { max-width: 100%; }
+
+.dots {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+
+    span {
+        box-sizing: border-box;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        border: 2px solid currentColor;
+        opacity: 0.45;
+    }
+    .marked { background: currentColor; opacity: 1; }
+}
+.size-2x2 .dots span { width: 22px; height: 22px; }
+
+.cells {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+    margin-top: 16px;
+}
+.cell {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 0;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 500;
+    border-radius: 14px;
+    background: color-mix(in srgb, currentColor 14%, transparent);
+
+    b { font-size: 18px; font-weight: 700; }
+    span { font-weight: 500; }
+}
+
+/* 2x1 со второй колонкой: число слева, список или график справа */
+.split {
+    flex-direction: row;
+    gap: 12px;
+
+    .content { flex: 0 0 40%; }
+    > .todos, > .bars { flex: 1; min-width: 0; align-self: stretch; margin: 0; height: auto; }
+    > .todos { justify-content: center; }
+    &.align-right { flex-direction: row-reverse; }
+}
+
+.todos {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: 100%;
+    margin-top: 10px;
+}
+.todo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 6px 0;
+    border: none;
+    background: none;
+    text-align: left;
+}
+.todoText {
+    min-width: 0;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.size-2x2 .todoText { font-size: 15px; }
+.box {
+    flex: none;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border: 2px solid currentColor;
+    border-radius: 7px;
+}
+.done {
+    .todoText { text-decoration: line-through; opacity: 0.6; }
+    .box { background: currentColor; svg { color: var(--widget-bg); } }
+}
+
+.bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    width: 100%;
+    height: 90px;
+    margin-top: 16px;
+
+    div {
+        flex: 1;
+        border-radius: 6px;
+        background: currentColor;
+        transition: height 0.3s ease;
+    }
+}
+.split > .bars { max-height: 72px; align-self: flex-end; height: 72px; }
+
+.note {
+    margin-top: 4px;
+    font-weight: 600;
+    line-height: 1.3;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tile, .action, .progress div, .bars div { transition: none; }
+}

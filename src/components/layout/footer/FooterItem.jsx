@@ -1,15 +1,13 @@
 import React, { useContext } from "react";
 import styles from './Footer.module.scss'
 import { ElementContext } from '../../../providers/ElementProvider';
-import {motion} from 'framer-motion';
 import ItemAnimate from "./ItemAnimate";
 
 function FooterItem({ icon, link, isActive}) {
     const { theme, setThemeById, elementColors, setElementColors } = useContext(ElementContext);
 
     return (
-        <motion.a className={styles['item-body']}
-                layout
+        <a className={styles['item-body']}
                 onMouseEnter={(e) => {
                     e.currentTarget.style.background = theme.active_element_color;
                 }}
@@ -25,7 +23,7 @@ function FooterItem({ icon, link, isActive}) {
                 {icon}
             </div>
             {isActive && <ItemAnimate/>}
-        </motion.a>
+        </a>
     );
 }
 

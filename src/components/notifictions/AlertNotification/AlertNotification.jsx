@@ -1,35 +1,23 @@
 import React, { useContext } from 'react'
 import styles from './AlertNotification.module.scss'
 import { ElementContext } from '../../../providers/ElementProvider';
-import {motion} from 'framer-motion'
+import { Motion } from '../../../motion/Motion.jsx';
 
 function AlertNotification({title, text, isShow, firstButtonName, secondButtonName, firstButtonOnClick, secondButtonOnClick}){
     const {theme, elementColors, setElementColors } = useContext(ElementContext);
 
-    const variants = {
-        open: { opacity: 1, visibility: 'visible' },
-        closed: { opacity: 0, visibility: 'hidden' },
-        show: { opacity: 1, transform: 'translate(0, 0)'},
-        hidden: { opacity: 0, transform: 'translate(0, 100%)' },
-    }
 
     return(
         // <div className={`${styles['notif-area']} ${styles['animated']} ${isShow ? styles['show'] : ''}`}>
-        <motion.div className={styles['notif-area']}
-            animate={isShow ? "open" : "closed"}
-            variants={variants}
-            transition={{
-                duration: 0.1
-            }}>
-            <motion.div className={styles['notif-body']}
+        <Motion className={styles['notif-area']}
+            show={isShow}
+            from={{ autoAlpha: 0 }}>
+            <Motion className={styles['notif-body']}
                 style={{
                     background: theme.element_first_color
                 }}
-                animate={isShow ? "show" : "hidden"}
-                variants={variants}
-                transition={{
-                    duration: 0.5
-                }}>
+                show={isShow}
+                from={{ opacity: 0, y: 48 }}>
                 <div className={styles['notif-info']}>
                     <div className={styles['notif-title']}
                         style={{
@@ -72,8 +60,8 @@ function AlertNotification({title, text, isShow, firstButtonName, secondButtonNa
                         </div> */}
                     </button>
                 </div>
-            </motion.div>
-        </motion.div>
+            </Motion>
+        </Motion>
     )
 }
 export default AlertNotification

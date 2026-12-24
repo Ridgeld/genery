@@ -1,4 +1,5 @@
 .container{
+    position: relative;
     margin-top: 60px;
     padding-bottom: 100px;
     display: flex;
@@ -27,6 +28,7 @@
     font-size: 30px;
     font-weight: 550;
     user-select: none;
+    pointer-events: none;
 }
 .coin{
     position: relative;

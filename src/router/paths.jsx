@@ -45,6 +45,7 @@ import Analysis from '../pages/engineering analysis/Analysis.jsx';
 import AboutEldan from './../pages/eldan-about/AboutEldan';
 import OrderCalculator from '../pages/order-calculator/OrderCalculator.jsx';
 
+import CreateWidget from '../pages/create-widget/CreateWidget.jsx';
 import CanteenOccupancy from '../pages/canteen-occupancy/CanteenOccupancy.jsx';
 import CanteenDevices from '../pages/canteen-occupancy/CanteenDevices.jsx';
 import CanteenPreview from '../pages/canteen-occupancy/CanteenPreview.jsx';
@@ -136,6 +137,12 @@ export const routes = [
         path: '/menu',
         exact: true,
         component: <Menu/>,
+        auth: true,
+    },
+    {
+        path: '/create/:id?',
+        exact: true,
+        component: <CreateWidget/>,
         auth: true,
     },
     {

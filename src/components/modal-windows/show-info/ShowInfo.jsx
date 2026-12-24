@@ -1,7 +1,7 @@
 import React, { useContext, useState } from "react";
 import styles from './ShowInfo.module.scss'
 import { ElementContext } from '../../../providers/ElementProvider';
-import { AnimatePresence, FlatTree, motion, useMotionValue } from 'framer-motion';
+import { Motion, Presence } from '../../../motion/Motion.jsx';
 import { QRCodeSVG } from 'qrcode.react';
 import { roomQrUrl } from '../../../functions/lessons/currentLesson.js';
 
@@ -9,18 +9,11 @@ function ShowInfo({isShow, header, sticker, info, onCloseWindow, room}){
     const { theme, setElementColors } = useContext(ElementContext);
     return(
         <>
-        <AnimatePresence>
+        <Presence>
             {isShow && (
-                <motion.div className={styles['bg']}
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 0.2 }}>
-                    <motion.div className={styles['window-body']}
-                        initial={{ scale: 0 }}
-                        animate={{ scale: 1 }}
-                        exit={{ scale: 0 }}
-                        transition={{ duration: 0.2 }}
+                <Motion className={styles['bg']} from={{ opacity: 0 }}>
+                    <Motion className={styles['window-body']}
+                        from={{ scale: 0.9, y: 24 }}
                         style={{
                             background: theme.element_first_color
                         }}>
@@ -59,10 +52,10 @@ function ShowInfo({isShow, header, sticker, info, onCloseWindow, room}){
                             }}>
                             {info}
                         </div>
-                    </motion.div>
-                </motion.div>
+                    </Motion>
+                </Motion>
             )}
-        </AnimatePresence>
+        </Presence>
         </>
     )
 }

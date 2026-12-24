@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useState } from 'react';
 import styles from './AddFile.module.scss';
 import { ElementContext } from '../../../../providers/ElementProvider';
-import {motion} from 'framer-motion'
+import { Motion } from '../../../../motion/Motion.jsx';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { db, storage } from '../../../../../firebase';
 import { useAuth } from "../../../../providers/Authprovired";
@@ -27,12 +27,6 @@ function AddFile({id, isShow, close}){
         text: ''
     })
 
-    const variants = {
-        open: { opacity: 1, visibility: 'visible' },
-        closed: { opacity: 0, visibility: 'hidden' },
-        show: { opacity: 1, transform: 'translate(0, 0)'},
-        hidden: { opacity: 0, transform: 'translate(0, 100%)' },
-    }
     useEffect(() => {
         const fetchUserPreferences = async () => {
             if (authUser && authUser._id) {
@@ -284,21 +278,15 @@ function AddFile({id, isShow, close}){
         return brightness > 180;
     }
     return(
-        <motion.div className={styles['area']}
-            animate={isShow ? "open" : "closed"}
-            variants={variants}
-            transition={{
-                duration: 0.1
-            }}>
-            <motion.section className={styles['body']}
+        <Motion className={styles['area']}
+            show={isShow}
+            from={{ autoAlpha: 0 }}>
+            <Motion as="section" className={styles['body']}
                 style={{
                     background: theme.element_first_color
                 }}
-                animate={isShow ? "show" : "hidden"}
-                variants={variants}
-                transition={{
-                    duration: 0.5
-                }}>
+                show={isShow}
+                from={{ opacity: 0, y: 48 }}>
                 <header className={styles['header']}>
                     <div className={styles['title']}
                         style={{
@@ -448,8 +436,8 @@ function AddFile({id, isShow, close}){
                         Добавить
                     </button>
                 </div>
-            </motion.section>
-        </motion.div>
+            </Motion>
+        </Motion>
     )
 }
 export default AddFile

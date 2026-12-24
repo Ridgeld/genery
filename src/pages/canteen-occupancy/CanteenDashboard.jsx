@@ -10,8 +10,9 @@ import {
 } from './canteenStats.js';
 
 import { C, tint } from './themeColors.js';
-import { AnimatePresence, LayoutGroup, motion } from 'framer-motion';
-import { AnimatedNumber, EASE, Item, Pulse, Ring, Sparkline, Stagger } from './motion.jsx';
+import { Motion, Presence } from '../../motion/Motion.jsx';
+import Pill from '../../motion/Pill.jsx';
+import { AnimatedNumber, Bar, Item, Pulse, Ring, Row, Sparkline, Stagger } from './motion.jsx';
 import { OPEN_HOUR, loadLevel, valueAt } from './canteenStats.js';
 
 const GRAY = C.muted;
@@ -123,7 +124,6 @@ function HallControl({ canteen, live, today, onSave }) {
         <small>студенты видят изменения сразу</small>
       </div>
 
-      <LayoutGroup id={`status-${canteen.id}`}>
         <div className={s.statusGrid}>
           {Object.keys(CANTEEN_STATUSES).map((key) => {
             const st = STATUS[key];
@@ -138,11 +138,10 @@ function HallControl({ canteen, live, today, onSave }) {
               >
                 {/* Рамка выбранного статуса «переезжает» к новой плитке */}
                 {on && (
-                  <motion.span
-                    layoutId="statusHL"
+                  <Pill
+                    group={`status-${canteen.id}`}
                     className={s.statusHL}
                     style={{ borderColor: st.color, background: tint(st.color, 10) }}
-                    transition={{ type: 'spring', stiffness: 420, damping: 36 }}
                   />
                 )}
                 <StatusIcon kind={key} size={26} />
@@ -152,7 +151,6 @@ function HallControl({ canteen, live, today, onSave }) {
             );
           })}
         </div>
-      </LayoutGroup>
 
       <div className={s.hallGrid}>
         <div className={s.hallBox}>
@@ -219,20 +217,12 @@ function ScheduleModule({ canteen, readOnly, onSave }) {
       )}
 
       <div className={s.lessons}>
-        <AnimatePresence initial={false}>
+        <Presence enter={false}>
         {rows.map((r, i) => {
           const next = rows[i + 1];
           const gap = next ? toMin(next.from) - toMin(r.to) : null;
           return (
-            <motion.div
-              key={r._k}
-              layout
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.28, ease: EASE }}
-              style={{ overflow: 'hidden', display: 'flex', flexDirection: 'column', gap: 6 }}
-            >
+            <Row key={r._k} gap={6} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               <div className={s.lesson}>
                 <span className={s.lessonNum}>{i + 1}</span>
                 <b className={s.lessonTitle}>{i + 1}-я пара</b>
@@ -253,10 +243,10 @@ function ScheduleModule({ canteen, readOnly, onSave }) {
                   {gap > 0 ? `перемена ${gap} мин` : gap === 0 ? 'без перемены' : 'пересечение'}
                 </div>
               )}
-            </motion.div>
+            </Row>
           );
         })}
-        </AnimatePresence>
+        </Presence>
         {!readOnly && rows.length > 0 && (
           <button
             type="button"
@@ -425,16 +415,14 @@ export default function CanteenDashboard({
         </div>
       )}
 
-      <LayoutGroup id={`tabs-${canteen.id}`}>
         <div className={s.tabs} role="tablist">
           {TABS.filter((t) => !(t.superOnly && readOnly)).map((t) => (
             <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} className={`${s.tab} ${tab === t.key ? s.tabOn : ''}`} onClick={() => setTab(t.key)}>
-              {tab === t.key && <motion.span layoutId="tabActive" className={s.tabBg} transition={{ type: 'spring', stiffness: 500, damping: 38 }} />}
+              {tab === t.key && <Pill group={`tabs-${canteen.id}`} className={s.tabBg} />}
               <span className={s.tabLabel}>{t.label}</span>
             </button>
           ))}
         </div>
-      </LayoutGroup>
 
       {tab === 'overview' && (
         <>
@@ -472,7 +460,7 @@ export default function CanteenDashboard({
             <Item className={s.tile}>
               <small className={s.tileLabel}>Свободно мест</small>
               <div className={s.tileValue}><AnimatedNumber value={Math.max(0, eff - live.occupied)} /></div>
-              <div className={s.meter}><motion.i initial={{ scaleX: 0 }} animate={{ scaleX: eff ? Math.max(0, 1 - live.occupied / eff) : 0 }} transition={{ duration: 0.9, ease: EASE }} /></div>
+              <div className={s.meter}><Bar value={eff ? Math.max(0, 1 - live.occupied / eff) : 0} /></div>
               <span className={s.tileSub}>комфортно {eff || '—'} из {capacity || '—'} стульев</span>
             </Item>
 
@@ -514,28 +502,20 @@ export default function CanteenDashboard({
                 <span className={s.live}><Pulse color={GREEN} size={7} />в реальном времени</span>
               </div>
               <div className={s.feed}>
-                <AnimatePresence initial={false}>
+                <Presence enter={false}>
                   {events.length === 0 && (
-                    <motion.span key="empty" className={s.tileSub} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                    <Motion as="span" key="empty" className={s.tileSub} from={{ opacity: 0 }}>
                       Здесь появятся проходы и изменения, пока страница открыта
-                    </motion.span>
+                    </Motion>
                   )}
                   {events.slice(0, 6).map((e) => (
-                    <motion.div
-                      key={e.id}
-                      layout
-                      className={s.feedRow}
-                      initial={{ opacity: 0, x: -10 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: 0.3, ease: EASE }}
-                    >
+                    <Row key={e.id} gap={4} className={s.feedRow}>
                       <span className={s.feedIcon} style={{ color: e.color }}><Icon name={e.icon} size={14} /></span>
                       <span className={s.feedText}>{e.text}</span>
                       <time>{e.time}</time>
-                    </motion.div>
+                    </Row>
                   ))}
-                </AnimatePresence>
+                </Presence>
               </div>
             </Item>
           </Stagger>

@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useState } from 'react';
 import styles from './AddTimetable.module.scss';
 import { ElementContext } from '../../../../providers/ElementProvider';
-import { motion } from 'framer-motion';
+import { Motion } from '../../../../motion/Motion.jsx';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { db } from '../../../../../firebase';
 import { useAuth } from "../../../../providers/Authprovired";
@@ -42,12 +42,6 @@ function AddTimetable({ activeDay, id, isShow, close, editLesson, onSaveSuccess 
 
     const isEditMode = Boolean(editLesson);
 
-    const variants = {
-        open: { opacity: 1, visibility: 'visible' },
-        closed: { opacity: 0, visibility: 'hidden' },
-        show: { opacity: 1, transform: 'translate(0, 0)' },
-        hidden: { opacity: 0, transform: 'translate(0, 100%)' }
-    };
 
     // Prepopulate form when editing or resetting
     useEffect(() => {
@@ -172,18 +166,16 @@ function AddTimetable({ activeDay, id, isShow, close, editLesson, onSaveSuccess 
     };
 
     return (
-        <motion.div
+        <Motion
             className={styles.area}
-            animate={isShow ? "open" : "closed"}
-            variants={variants}
-            transition={{ duration: 0.15 }}
+            show={isShow}
+            from={{ autoAlpha: 0 }}
         >
-            <motion.section
+            <Motion as="section"
                 className={styles.body}
                 style={{ background: theme.element_first_color }}
-                animate={isShow ? "show" : "hidden"}
-                variants={variants}
-                transition={{ duration: 0.3 }}
+                show={isShow}
+                from={{ opacity: 0, y: 48 }}
             >
                 <header className={styles.header}>
                     <div className={styles.title} style={{ color: theme.text_first_color }}>
@@ -316,8 +308,8 @@ function AddTimetable({ activeDay, id, isShow, close, editLesson, onSaveSuccess 
                         {isSaving ? 'Сохранение...' : (isEditMode ? 'Сохранить изменения' : 'Добавить урок')}
                     </button>
                 </div>
-            </motion.section>
-        </motion.div>
+            </Motion>
+        </Motion>
     );
 }
 

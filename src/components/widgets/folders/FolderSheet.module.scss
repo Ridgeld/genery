@@ -1,0 +1,176 @@
+.backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 30; // ниже шторки виджета (40): она открывается поверх папки
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.5);
+}
+
+.sheet {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 520px;
+    min-height: 46vh;
+    max-height: 88vh;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 20px 20px calc(28px + env(safe-area-inset-bottom));
+    border-radius: 28px 28px 0 0;
+    font-family: 'Noto Sans', sans-serif;
+}
+
+.header {
+    touch-action: none; // за шапку шторку тянут вниз
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+
+    h2 {
+        flex: 1;
+        min-width: 0;
+        margin: 0;
+        font-family: 'Noto Sans', sans-serif;
+        font-size: 24px;
+        font-weight: 700;
+        line-height: 1.2;
+        letter-spacing: -0.02em;
+        overflow-wrap: anywhere;
+    }
+    small { display: block; margin-top: 2px; font-family: inherit; font-size: 14px; font-weight: 500; letter-spacing: 0; opacity: 0.65; }
+}
+.icon {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: color-mix(in srgb, currentColor 10%, transparent);
+    color: inherit;
+    cursor: pointer;
+}
+.done { background: var(--accent); color: var(--on-accent); }
+
+.settings {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 20px;
+
+    input, button, span, small { font-family: 'Noto Sans', sans-serif; }
+    input {
+        box-sizing: border-box;
+        width: 100%;
+        height: 50px;
+        padding: 0 18px;
+        border: 2px solid transparent;
+        border-radius: 25px;
+        background: color-mix(in srgb, currentColor 8%, transparent);
+        color: inherit;
+        font-size: 17px;
+        font-weight: 600;
+        outline: none;
+        &:focus { border-color: var(--accent); }
+        &::placeholder { color: inherit; opacity: 0.55; }
+    }
+}
+.colors { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; justify-items: center; }
+.color {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 2px solid rgba(128, 128, 140, 0.35);
+    border-radius: 50%;
+    cursor: pointer;
+}
+.fronts {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 24px;
+    background: color-mix(in srgb, currentColor 8%, transparent);
+
+    button {
+        flex: 1;
+        height: 40px;
+        padding: 0 8px;
+        border: none;
+        border-radius: 20px;
+        background: none;
+        color: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+    .chosen { background: var(--accent); color: var(--on-accent); }
+}
+.dissolve {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 4px 2px;
+    border: none;
+    background: none;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+
+    span { font-size: 15px; font-weight: 600; }
+    small { display: block; font-size: 13px; font-weight: 500; opacity: 0.65; }
+}
+
+.option {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding: 7px 0;
+    border: none;
+    background: none;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+
+    > span { flex: 1; min-width: 0; font-family: 'Noto Sans', sans-serif; font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+    small { display: block; font-family: inherit; font-size: 13px; font-weight: 500; opacity: 0.65; }
+    i {
+        flex: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: var(--accent);
+        color: var(--on-accent);
+    }
+}
+.mini { flex: none; justify-content: center; width: 48px; height: 48px; padding: 0; border: none; border-radius: 14px; }
+.empty { margin: 24px 0; font-family: 'Noto Sans', sans-serif; font-size: 16px; font-weight: 500; }
+
+.add {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px;
+    border: 2px dashed color-mix(in srgb, currentColor 30%, transparent);
+    border-radius: 20px;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+
+    span { font-family: 'Noto Sans', sans-serif; font-size: 14px; font-weight: 600; }
+}

@@ -17,7 +17,6 @@ import { useNavigate } from 'react-router-dom';
 
 
 import parser from 'html-react-parser';
-import { AnimatePresence } from 'framer-motion';
 
 function PostContainer(){
     const [posts, setPosts] = useState([]);
@@ -372,15 +371,13 @@ function PostContainer(){
                     postId={viewData.postId}
                     onClose={()=> setViewData({isShow: false})}/>
             </AnimatePresence> */}
-            <AnimatePresence>
-                <ImageViewer
-                    isShow={viewData.isShow}
-                    images={viewData.images}
-                    index={viewData.index}
-                    postId={viewData.postId}
-                    onClose={() => setViewData({ isShow: false })}
-                />
-            </AnimatePresence>
+            <ImageViewer
+                isShow={viewData.isShow}
+                images={viewData.images}
+                index={viewData.index}
+                postId={viewData.postId}
+                onClose={() => setViewData({ isShow: false })}
+            />
             <div className={styles['fixed-post-input']}
                 style={{
                     background: theme.background_color

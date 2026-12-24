@@ -418,11 +418,12 @@ kbd {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    .mainInner > *,
-    .devList > *,
+    // Строки списков, которыми управляет GSAP (data-motion), и сетка с собственной каскадной анимацией — без rise
+    .mainInner > *:not(.bento),
+    .devList > *:not([data-motion]),
     .alerts > *,
     .personList > * {
-        // backwards, а не both: после окончания анимация не должна перебивать transform от framer-motion
+        // backwards, а не both: после окончания анимация не должна перебивать transform от GSAP
         animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
     }
 

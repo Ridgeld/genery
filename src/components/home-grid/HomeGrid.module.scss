@@ -25,6 +25,14 @@ $cell: 147px;
 @media (min-width: 1700px) { .grid { @include columns(8, 165px); } }
 @media (min-width: 1900px) { .grid { @include columns(9, 165px); } }
 
+.grid.in-sheet {
+    width: 100%;
+    margin-top: 0;
+    grid-template-rows: none;
+    grid-template-columns: repeat(auto-fill, $cell);
+    grid-auto-rows: $cell;
+}
+
 .toolbar {
     grid-column: 1 / -1;
     grid-row: 1;
@@ -80,6 +88,13 @@ $cell: 147px;
     animation: none;
     opacity: 0.92;
 }
+// Плитка над папкой уменьшается, чтобы было видно, куда она попадёт
+.dropping > :first-child {
+    transform: scale(0.55);
+    transform-origin: var(--grab, center);
+    transition: transform 0.18s ease;
+}
+.dropping .control { display: none; }
 
 @keyframes wiggle {
     from { rotate: -0.6deg; }
@@ -110,6 +125,11 @@ $cell: 147px;
 
 .control-size {
     top: 8px;
+    right: 8px;
+}
+
+.control-edit {
+    bottom: 8px;
     right: 8px;
 }
 

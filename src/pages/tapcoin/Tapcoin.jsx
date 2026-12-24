@@ -2,7 +2,7 @@ import React, { useContext, useEffect, useRef, useState } from 'react';
 import styles from './Tapcoin.module.scss';
 import { ElementContext } from '../../providers/ElementProvider.jsx';
 import ScoreContainer from '../../components/score-container/ScoreContainer.jsx'
-import { motion , AnimatePresence} from 'framer-motion';
+import { calm, gsap } from '../../motion/core.js';
 import Coin from '../../components/coin/Coin.jsx';
 import { db } from '../../../firebase.js';
 import { doc, getDoc, updateDoc } from 'firebase/firestore';
@@ -17,7 +17,7 @@ function Tapcoin(){
     const [accessCoins, setAccessCoins] = useState();
     const coinRef = useRef();
     const [angle, setAngle] = useState(0);
-    const [clicks, setClicks] = useState([]);
+    const containerRef = useRef();
     const navigateTo = useNavigate()
 
     useEffect(()=>{
@@ -100,17 +100,23 @@ function Tapcoin(){
         setBalance(balance + 1)
         setAccessCoins(accessCoins - 1);
 
-        const newClick = {
-            x: e.clientX,
-            y: e.clientY,
-            id: Date.now(),
-          };
-          setClicks((prevClicks) => [...prevClicks, newClick]);
-      
-          // Удалить div через 1 секунду
-          setTimeout(() => {
-            setClicks((prevClicks) => prevClicks.filter((click) => click.id !== newClick.id));
-          }, 10);
+        showPlusOne(e.clientX, e.clientY);
+    }
+    // «+1» всплывает от пальца. Элементы живут вне React: при частых тапах их десятки
+    const showPlusOne = (x, y) => {
+        const plus = document.createElement('div');
+        plus.className = styles['score-add'];
+        plus.textContent = '+1';
+        plus.style.color = theme.text_first_color;
+        const box = containerRef.current.getBoundingClientRect();
+        plus.style.left = `${x - box.left - 10}px`;
+        plus.style.top = `${y - box.top - 40}px`;
+        containerRef.current.appendChild(plus);
+        const drift = calm() ? 0 : 1;
+        gsap.timeline({ onComplete: () => plus.remove() })
+            .from(plus, { scale: 1 - 0.5 * drift, duration: 0.12, ease: 'back.out(2)' })
+            .to(plus, { y: -90 * drift, x: gsap.utils.random(-22, 22) * drift, duration: 0.8, ease: 'power2.out' }, 0)
+            .to(plus, { opacity: 0, duration: 0.3, ease: 'none' }, 0.5);
     }
     // const rotateCoin = (angle) =>{
     //     coinRef.current.style.transform = 'rotateY(40deg)'
@@ -128,21 +134,7 @@ function Tapcoin(){
 
     
     return(
-        <div className={styles.container}>
-            <AnimatePresence>
-                {clicks.map((click) => (
-                    <motion.div
-                        className={styles['score-add']}
-                        key={click.id}
-                        initial={{ opacity: 1, top: click.y - 10, left: click.x - 10 }}
-                        animate={{ opacity: 0, top: click.y -40, left: click.x - 10 }}
-                        exit={{ opacity: 0 }}
-                        style={{
-                            color: theme.text_first_color
-                        }}
-                    >+1</motion.div>
-                ))}
-            </AnimatePresence>
+        <div ref={containerRef} className={styles.container}>
             <div className={styles['score-container']}>
                 <ScoreContainer
                     name={'Баланс'}

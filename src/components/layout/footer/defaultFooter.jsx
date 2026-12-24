@@ -3,7 +3,6 @@ import styles from './Footer.module.scss'
 import FooterItem from './FooterItem';
 import {ElementContext} from '../../../providers/ElementProvider'
 import { useNavigate } from "react-router-dom";
-import { motion, AnimateSharedLayout, LayoutGroup} from 'framer-motion';
 
 function defaultFooter() {
     const { elementColors, theme } = useContext(ElementContext);
@@ -53,7 +52,7 @@ function defaultFooter() {
               style={{
                 background: elementColors.footerBackground
               }}>
-                <LayoutGroup id="footer">
+                <>
                     {footerItems.map((item, index) => (
                       <FooterItem 
                           key={index}
@@ -63,7 +62,7 @@ function defaultFooter() {
                         // onClick={handleItemClick}
                       />
                     ))}
-                </LayoutGroup>
+                </>
             </div>
         )
     );

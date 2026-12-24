@@ -1,7 +1,6 @@
 import React, { useContext, useEffect, useState } from 'react';
 import styles from './Quiz.module.scss'
 import { ElementContext, useTheme } from '../../providers/ElementProvider.jsx';
-import { transform } from 'framer-motion';
 
 function VariantBody({name, state, onClick}){
     const {theme, setThemeById, elementColors, setElementColors } = useContext(ElementContext);

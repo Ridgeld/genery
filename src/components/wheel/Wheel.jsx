@@ -1,5 +1,6 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import styles from './Wheel.module.scss';
+import { gsap } from '../../motion/core.js';
 import { loadScripts  } from '../utils/loadScript';
 import { ElementContext } from '../../providers/ElementProvider';
 
@@ -40,7 +41,6 @@ function Wheel({isShow, onStop}){
         // Путь к вашему скрипту в папке public
         // const scriptSrc = '/genery/public/script/Winwheel.min.js';
         const scriptSrcs = [
-            'https://cdnjs.cloudflare.com/ajax/libs/gsap/latest/TweenMax.min.js',
             `script/Winwheel.min.js`
         ];
         const colors = {
@@ -48,7 +48,9 @@ function Wheel({isShow, onStop}){
             red: theme.casino_second_color,
             black: theme.casino_third_color,
         }
+        window.TweenMax = gsap; // Winwheel крутит колесо через TweenMax, это прежнее имя GSAP
         loadScripts(scriptSrcs, () => {
+            if (!canvasRef.current) return; // ушли со страницы раньше, чем скрипт загрузился
             // Инициализация библиотеки после загрузки скрипта
             const newWheel = new Winwheel({
                 'canvasId': canvasRef.current.id,

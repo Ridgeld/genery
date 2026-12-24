@@ -1,38 +1,26 @@
-import React, { useContext } from 'react';
+import React, { useContext, useRef } from 'react';
 import styles from './SlipNotification.module.scss';
 import { ElementContext } from '../../../providers/ElementProvider';
-import {motion, transform} from 'framer-motion'
+import { Motion } from '../../../motion/Motion.jsx';
 
 function SlipNotification({text, isShow}){
-    const {theme, elementColors, setElementColors } = useContext(ElementContext);
-    const variants = {
-        open: { opacity: 1, visibility: 'visible'},
-        closed: { opacity: 0, visibility: 'hidden' },
-        show: {opacity: 1, top: '70%'},
-        hidden: {opacity: 1, top: '100%' },
-    }
+    const { theme } = useContext(ElementContext);
+    // Текст убирают вместе с isShow: пока уведомление уезжает, показываем последний
+    const shown = useRef(text);
+    if (isShow) shown.current = text;
     return(
-        // <motion.div className={`${styles['notif-area']} ${styles['animated']} ${isShow ? styles['show'] : ''}`}
-        <motion.div className={styles['notif-area']}
-            animate={isShow ? "open" : "closed"}
-            variants={variants}
-            transition={{
-                duration: 0.3
-            }}>
-            <motion.div className={styles['notif-body']}
-                variants={variants}
-                initial={'hidden'}
-                animate={isShow ? "show" : "hidden"}
-                transition={{
-                    duration: 0.4
-                }}
+        <Motion className={styles['notif-area']} show={isShow} from={{ autoAlpha: 0 }}>
+            <Motion className={styles['notif-body']}
+                show={isShow}
+                from={{ y: () => window.innerHeight * 0.3 }}
+                duration={0.4}
                 style={{
                     background: theme.element_first_color,
                     color: theme.text_first_color
                 }}>
-                {text}
-            </motion.div>
-        </motion.div>
+                {shown.current}
+            </Motion>
+        </Motion>
     )
 }
 export default SlipNotification

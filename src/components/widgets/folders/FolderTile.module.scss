@@ -1,0 +1,131 @@
+// Плитка-папка: задняя стенка, веер карточек и передний карман. Без теней, глубину дают цвет и матовое стекло.
+.folder {
+    position: relative;
+    isolation: isolate;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+
+    &, * { font-family: 'Noto Sans', sans-serif; }
+    &:focus-visible { outline: 3px solid var(--tint); outline-offset: 3px; }
+}
+.outlined::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    border: 1.5px solid rgba(128, 128, 140, 0.35);
+    pointer-events: none;
+}
+
+.cards { position: absolute; inset: 0; }
+
+.card {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px 8px;
+    border: 2px solid #FFFFFF;
+    border-radius: 16px;
+    overflow: hidden;
+}
+.icon {
+    flex: none;
+    display: flex;
+    width: 26px;
+    height: 26px;
+    svg { width: 100%; height: 100%; }
+}
+.cardName {
+    max-width: 100%;
+    margin-top: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}
+.size-2x2 .card { padding: 16px 10px; border-width: 3px; border-radius: 24px; }
+.size-2x2 .icon { width: 40px; height: 40px; }
+
+.fanned {
+    position: absolute;
+    left: 50%;
+    transform: translate(var(--x), 0) rotate(var(--turn));
+    transition: transform 0.3s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.blank { background: #FFFFFF; opacity: 0.9; }
+
+@media (hover: hover) {
+    .folder:hover .fanned { transform: translate(var(--x), -5px) rotate(var(--turn)); }
+}
+.folder:active .fanned { transform: translate(var(--x), -7px) rotate(var(--turn)); }
+
+// Над папкой держат плитку: карточки расступаются, карман опускается
+.target {
+    transform: scale(1.05);
+    .fanned { transform: translate(calc(var(--x) * 1.25), -8px) rotate(calc(var(--turn) * 1.4)); }
+    .pocket { transform: translateY(10px); }
+}
+
+.pocket {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 53%;
+    transition: transform 0.25s ease;
+}
+.size-2x2 .pocket { height: 46%; }
+
+.front, .edge { position: absolute; inset: 0; }
+.solid { background: var(--folder); }
+.glass {
+    -webkit-backdrop-filter: blur(7px);
+    backdrop-filter: blur(7px);
+
+    // Цвет бывает градиентом, поэтому прозрачность даёт маска. Внизу плотнее, чтобы название читалось поверх карточек
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: var(--folder);
+        -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.58), rgba(0, 0, 0, 0.94) 62%);
+        mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.58), rgba(0, 0, 0, 0.94) 62%);
+    }
+}
+
+.label {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 11px;
+    display: flex;
+    flex-direction: column;
+}
+.name {
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.count { font-size: 12px; font-weight: 500; line-height: 1.3; }
+.size-2x2 .label { left: 20px; right: 20px; bottom: 18px; }
+.size-2x2 .name { font-size: 26px; }
+.size-2x2 .count { font-size: 15px; }
+
+@media (prefers-reduced-motion: reduce) {
+    .folder, .fanned, .pocket { transition: none; }
+}

@@ -1,93 +1,100 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import styles from './ImageViewer.module.scss'
 import { ElementContext } from '../../../providers/ElementProvider';
-import { AnimatePresence, FlatTree, motion, useMotionValue } from 'framer-motion';
+import { Motion, Presence } from '../../../motion/Motion.jsx';
+import { BASE, EASE_IN, EASE_OUT, FAST, calm, gsap } from '../../../motion/core.js';
 import { getDownloadURL, ref } from 'firebase/storage';
 import { storage } from '../../../../firebase';
 
-function ImageViewer({isShow, images, index, onClose, postId}){
-    const { theme, setElementColors } = useContext(ElementContext);
-    // const [imagesArray, setImagesArray] = useState(images);
-    const [currentIndex, setCurrentIndex] = useState(index);
-    const [imageUrls, setImageUrls] = useState([]);
-    const [isDraging, setIsDraging] = useState(false);
-    const dragX = useMotionValue(0)
-    
+const SWIPE = 60; // пикселей: дальше фото листается
 
-    useEffect(() => {
-        console.log(images);
-        let updatedImageUrls = [];
-        if (!Array.isArray(images)) {
-            updatedImageUrls.push(images);
-            setImageUrls(updatedImageUrls);
-            console.log(updatedImageUrls)
-        } else {
-            setImageUrls(images);
-        }
-        // setImageUrls(updatedImageUrls);
-    }, [images]);
+/** Миниатюра этого фото на странице: из неё фото вырастает и в неё возвращается */
+function thumbOf(url, viewer) {
+    return [...document.images].find((img) => {
+        if (img.src !== url || viewer.contains(img)) return false;
+        const r = img.getBoundingClientRect();
+        return r.width > 0 && r.bottom > 0 && r.top < window.innerHeight;
+    });
+}
 
-
-
-    useEffect(() => {
-        setCurrentIndex(index);
-        console.log(`image-${postId}-${index}`)
-    }, [index]);
-
-    const showNextPhoto = () => {
-        setCurrentIndex(index => {
-            if(index === imageUrls.length - 1) return 0
-            return index + 1
-        })
-      };
-    // useEffect(() =>{
-    //     const unsubscribe = dragX.onChange((latest) => {
-    //         console.log('dragX changed to', latest);
-    //         if(!isDraging && dragX.get() < -10){
-    //             setCurrentIndex(index =>{
-    //                 if(index === 0) return imageUrls.length - 1
-    //                 return index - 1
-    //             })
-    //         }
-    //         if(!isDraging && dragX.get() > 50){
-    //             setCurrentIndex(index =>{
-    //                 if(index === imageUrls.length - 1) return 0
-    //                 return index + 1
-    //             })
-    //         }
-    //       });
-
-    //     return () => unsubscribe();
-    // }, [dragX])
-
-    const showPrevPhoto = () => {
-        setCurrentIndex(index =>{
-            if(index === 0) return imageUrls.length - 1
-            return index - 1
-        })
+/** Сдвиг и масштаб, при которых фото совпадает с миниатюрой */
+function fitTo(img, thumb) {
+    const a = img.getBoundingClientRect();
+    const b = thumb.getBoundingClientRect();
+    return {
+        x: b.left + b.width / 2 - a.left - a.width / 2,
+        y: b.top + b.height / 2 - a.top - a.height / 2,
+        scale: Math.max(b.width / a.width, b.height / a.height),
     };
-    const onDragStart = () => {
-        setIsDraging(true);
+}
 
-    }
-    const onDragEnd = () => {
-        setIsDraging(false);
-        if (dragX.get() < -50) {
-            setCurrentIndex(index => {
-              if (index === 0) return imageUrls.length - 1;
-              return index - 1;
-            });
-          } else if (dragX.get() > 50) {
-            setCurrentIndex(index => {
-              if (index === imageUrls.length - 1) return 0;
-              return index + 1;
-            });
-          }
-      
-          // Reset dragX to 0 after the drag ends
-          dragX.set(0);
-        // console.log(dragX.get())
-    }
+function Viewer({images, index, onClose}){
+    const { theme } = useContext(ElementContext);
+    const imageUrls = (Array.isArray(images) ? images : [images]).filter(Boolean);
+    const [currentIndex, setCurrentIndex] = useState(index || 0);
+    const viewerRef = useRef(null);
+    const imageRef = useRef(null);
+    const step = useRef(0);      // куда листаем: 1 вперёд, -1 назад, 0 — просмотр только открылся
+    const swipe = useRef(null);
+    const isMany = imageUrls.length > 1;
+
+    // Фото загрузилось: первое вырастает из миниатюры, следующие въезжают со стороны листания
+    const onLoad = () => {
+        const img = imageRef.current;
+        if (calm()) { gsap.set(img, { opacity: 1 }); return; }
+        const thumb = !step.current && thumbOf(imageUrls[currentIndex], viewerRef.current);
+        const from = step.current ? { x: step.current * 90, opacity: 0 } : thumb ? { ...fitTo(img, thumb), opacity: 1 } : { scale: 0.92, opacity: 0 };
+        gsap.fromTo(img, from, { x: 0, y: 0, scale: 1, opacity: 1, duration: thumb ? 0.38 : BASE, ease: EASE_OUT, overwrite: true });
+    };
+
+    const go = (by) => {
+        if (!isMany || (step.current && gsap.isTweening(imageRef.current))) return;
+        step.current = by;
+        gsap.to(imageRef.current, {
+            x: -by * 140, opacity: 0, duration: calm() ? 0 : FAST * 0.8, ease: EASE_IN, overwrite: true,
+            onComplete: () => setCurrentIndex((i) => (i + by + imageUrls.length) % imageUrls.length),
+        });
+    };
+    const showNextPhoto = () => go(1);
+    const showPrevPhoto = () => go(-1);
+
+    const close = () => {
+        const img = imageRef.current;
+        const thumb = img && !calm() && thumbOf(imageUrls[currentIndex], viewerRef.current);
+        if (thumb) {
+            gsap.set(img, { x: 0, y: 0, scale: 1 });
+            gsap.to(img, { ...fitTo(img, thumb), duration: 0.26, ease: 'power2.inOut', overwrite: true });
+        }
+        onClose();
+    };
+
+    const keys = useRef({});
+    keys.current = { Escape: close, ArrowRight: showNextPhoto, ArrowLeft: showPrevPhoto };
+    useEffect(() => {
+        const onKey = (e) => keys.current[e.key]?.();
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, []);
+
+    const onPointerDown = (e) => {
+        if (e.button) return;
+        gsap.getTweensOf(imageRef.current).forEach((tween) => tween.progress(1)); // перехватили на лету
+        swipe.current = { id: e.pointerId, x: e.clientX };
+        e.currentTarget.setPointerCapture(e.pointerId);
+    };
+    const onPointerMove = (e) => {
+        if (swipe.current?.id !== e.pointerId) return;
+        const x = e.clientX - swipe.current.x;
+        gsap.set(imageRef.current, { x: isMany ? x : x * 0.25 });
+    };
+    // Палец влево — следующее фото, вправо — предыдущее
+    const onPointerUp = (e) => {
+        if (swipe.current?.id !== e.pointerId) return;
+        const x = e.clientX - swipe.current.x;
+        swipe.current = null;
+        if (e.type === 'pointerup' && isMany && Math.abs(x) > SWIPE) go(x < 0 ? 1 : -1);
+        else if (x) gsap.to(imageRef.current, { x: 0, duration: BASE, ease: EASE_OUT });
+    };
 
     // const download = () => {
     //     console.log(imageUrls[currentIndex]);
@@ -294,22 +301,8 @@ function ImageViewer({isShow, images, index, onClose, postId}){
     
     
 
-    const variants = {
-        enter : {opacity: 0, x:90, scale: 0.5,  transition: { duration: 0.2 }},
-        center: {opacity: 1, x:0, scale: 1,  transition: { duration: 0.2 }},
-        exit: {opacity: 0, x: -90, scale: 0.5, transition: { duration: 0.2 }}
-    }
     return(
-        <>
-    <AnimatePresence>
-    {isShow && (
-      <motion.div
-        className={styles['viewer-area']}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        transition={{ duration: 0.2 }}
-      >
+      <Motion ref={viewerRef} className={styles['viewer-area']} from={{ opacity: 0 }} exitDuration={0.26}>
         <div className={styles['viewer-actions']}>
           <button
             className={`${styles['viewer-button']} ${styles['download']}`}
@@ -321,7 +314,7 @@ function ImageViewer({isShow, images, index, onClose, postId}){
           </button>
           <button
             className={`${styles['viewer-button']} ${styles['close']}`}
-            onClick={onClose}
+            onClick={close}
           >
             <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M1 9H9M17 9L9 9M9 9V1M9 9L9 17" stroke={theme.text_first_color} stroke-width="2" stroke-linecap="round"/>
@@ -342,26 +335,27 @@ function ImageViewer({isShow, images, index, onClose, postId}){
           )}
 
           {imageUrls.length > 0 && (
-            <motion.div
+            <div
               className={styles['image-view']}
-              style={{ x: dragX, originX: 0.5, originY: 0.5 }}
-              drag="x"
-              dragConstraints={{ left: 0, right: 0 }}
-              onDragStart={onDragStart}
-              onDragEnd={onDragEnd}
+              onPointerDown={onPointerDown}
+              onPointerMove={onPointerMove}
+              onPointerUp={onPointerUp}
+              onPointerCancel={onPointerUp}
             >
               <div className={styles['image-view-bg']}>
                 <div className={styles['image-no-select']}></div>
-                <motion.img
-                  layoutId={`image-${postId}-${index}`}
+                <img
+                  ref={imageRef}
                   key={imageUrls[currentIndex]}
                   src={imageUrls[currentIndex]}
-                  layout
-                  transition={{ type: 'spring', stiffness: 180, damping: 16 }}    
+                  onLoad={onLoad}
+                  style={{ opacity: 0 }}
+                  draggable={false}
+                  alt=""
                   className={styles['your-image-style']}
                 />
               </div>
-            </motion.div>
+            </div>
           )}
 
           {imageUrls.length > 1 && (
@@ -375,9 +369,11 @@ function ImageViewer({isShow, images, index, onClose, postId}){
             </button>
           )}
         </div>
-      </motion.div>
-    )}
-    </AnimatePresence>
-  </>)
+      </Motion>
+    )
+}
+
+function ImageViewer({isShow, ...props}){
+    return <Presence>{isShow && <Viewer key="viewer" {...props}/>}</Presence>
 }
 export default ImageViewer

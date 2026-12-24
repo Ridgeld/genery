@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'framer-motion';
 import s from './AdminDashboard.module.scss';
 import Icon from './AdminIcons.jsx';
 import CommandMenu, { useCommandHotkey } from './CommandMenu.jsx';
-import { EASE, Pulse } from './motion.jsx';
+import { Motion, Presence } from '../../motion/Motion.jsx';
+import Pill from '../../motion/Pill.jsx';
+import { Pulse } from './motion.jsx';
 import { C, themePalette, themeVars } from './themeColors.js';
 
 const GREEN = C.ok;
@@ -18,7 +19,6 @@ export default function AdminShell({
 }) {
   const [open, setOpen] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
-  const reduce = useReducedMotion();
   useEffect(() => { setOpen(false); }, [view, selectedId]);
   useCommandHotkey(setCmdOpen);
 
@@ -48,7 +48,7 @@ export default function AdminShell({
         aria-current={active ? 'page' : undefined}
         onClick={() => onNavigate(key, id)}
       >
-        {active && <motion.span layoutId="navActive" className={s.navActiveBg} transition={{ type: 'spring', stiffness: 500, damping: 40 }} />}
+        {active && <Pill group="admin-nav" className={s.navActiveBg} />}
         {icon}
         {label}
         {extra}
@@ -74,7 +74,7 @@ export default function AdminShell({
           <kbd>Ctrl K</kbd>
         </button>
 
-        <LayoutGroup id="nav">
+        <>
           <button type="button" className={s.navItem} onClick={onBack}>
             <Icon name="back" size={18} /><span className={s.navText}><span>На сайт</span></span>
           </button>
@@ -100,26 +100,20 @@ export default function AdminShell({
               {item('admins', undefined, <Icon name="shield" size={18} />, <span className={s.navText}><span>Сотрудники</span></span>)}
             </>
           )}
-        </LayoutGroup>
+        </>
 
         <div className={s.sideBottom}>
-          <AnimatePresence>
+          <Presence>
             {pendingCount > 0 && view !== 'inbox' && (
-              <motion.div
-                className={s.promo}
-                initial={reduce ? false : { opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 10 }}
-                transition={{ duration: 0.3, ease: EASE }}
-              >
+              <Motion key="promo" className={s.promo} from={{ opacity: 0, y: 10 }}>
                 <b>Новые платы: {pendingCount}</b>
                 <p>Мастер установил платы. Выберите для них столовую и подключите.</p>
                 <button type="button" className={`${s.btn} ${s.btnPrimary}`} style={{ width: '100%', justifyContent: 'center' }} onClick={() => onNavigate('inbox')}>
                   Разобрать
                 </button>
-              </motion.div>
+              </Motion>
             )}
-          </AnimatePresence>
+          </Presence>
           {user && (
             <div className={s.userCard}>
               {user.avatar ? <img src={user.avatar} alt="" /> : <span className="avatar">{(user.name || '?').charAt(0)}</span>}
@@ -141,16 +135,10 @@ export default function AdminShell({
       </div>
 
       <main className={s.main}>
-        {/* Новый раздел появляется сразу (без ожидания анимации ухода старого) — переходы мгновенные */}
-        <motion.div
-          key={`${view}:${selectedId || ''}`}
-          className={s.mainInner}
-          initial={reduce ? false : { opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.22, ease: EASE }}
-        >
+        {/* Новый раздел появляется сразу, его блоки всплывают по очереди (rise в стилях) */}
+        <div key={`${view}:${selectedId || ''}`} className={s.mainInner}>
           {children}
-        </motion.div>
+        </div>
       </main>
 
       <CommandMenu open={cmdOpen} onClose={() => setCmdOpen(false)} commands={commands} />

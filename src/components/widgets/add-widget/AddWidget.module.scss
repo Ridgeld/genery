@@ -31,9 +31,13 @@
     width: 100%;
     max-width: 520px;
     padding: 10px 20px 32px;
+    max-height: 85vh;
+    overflow-y: auto;
     border-radius: 24px 24px 0 0;
     font-family: 'Noto Sans', sans-serif;
 }
+
+.grip { touch-action: none; user-select: none; }
 
 .handle {
     width: 40px;
@@ -46,6 +50,45 @@
     font-size: 20px;
     font-weight: 700;
     margin-bottom: 16px;
+}
+
+.create {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    margin-bottom: 10px;
+    padding: 16px 18px;
+    border: none;
+    border-radius: 22px;
+    background: linear-gradient(120deg, #0038FF, #0A6FE8);
+    color: #FFFFFF;
+    text-align: left;
+    cursor: pointer;
+
+    > svg { flex: none; width: 24px; }
+    span { flex: 1; min-width: 0; font-family: 'Noto Sans', sans-serif; }
+    b, small { display: block; font-family: 'Noto Sans', sans-serif; }
+    b { font-size: 17px; font-weight: 700; }
+    small { margin-top: 2px; font-size: 13px; font-weight: 500; }
+}
+
+.confirm {
+    flex: none;
+    height: 40px;
+    padding: 0 16px;
+    border: none;
+    border-radius: 20px;
+    color: inherit;
+    font-family: 'Noto Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.danger {
+    background: #D92C40;
+    color: #FFFFFF;
 }
 
 .row {

@@ -6,7 +6,6 @@ import Post from './Post.jsx';
 import { useAuth } from "../../providers/Authprovired.jsx";
 import { doc, getDoc, updateDoc, arrayUnion, collection, query, orderBy, onSnapshot, serverTimestamp, addDoc, setDoc, increment, deleteDoc, getDocs, where  } from 'firebase/firestore';
 import { db } from '../../../firebase.js';
-import { AnimatePresence, motion } from 'framer-motion';
 import MessageInput from '../../components/inputs/messageInput/MessageInput.jsx';
 import ImageViewer from '../../components/modal-windows/image-viewer/ImageViewer.jsx';
 import LoadingPost from './LoadingPost.jsx';
@@ -405,15 +404,13 @@ const PostPage = () => {
                   background-color: rgba($color: #000000, $alpha: 0.3); /* Цвет фона */
                 }
             `}</style>
-            <AnimatePresence>
-                <ImageViewer
-                    isShow={viewData.isShow}
-                    images={viewData.images}
-                    index={viewData.index}
-                    postId={viewData.postId}
-                    onClose={() => setViewData({ isShow: false })}
-                />
-            </AnimatePresence>
+            <ImageViewer
+                isShow={viewData.isShow}
+                images={viewData.images}
+                index={viewData.index}
+                postId={viewData.postId}
+                onClose={() => setViewData({ isShow: false })}
+            />
             <AlertNotification
                 title={alertProp.title}
                 text={alertProp.text}

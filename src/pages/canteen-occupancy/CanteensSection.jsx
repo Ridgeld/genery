@@ -1,9 +1,8 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import styles from './CanteenOccupancy.module.scss';
 import AdminIcon from './AdminIcons.jsx';
 import a from './AdminDashboard.module.scss';
-import { AnimatePresence, motion } from 'framer-motion';
-import { EASE } from './motion.jsx';
+import { calm, gsap } from '../../motion/core.js';
 
 // Латиница для ID столовой: «Политех №2» -> «politeh-2»
 const TR = {
@@ -23,6 +22,7 @@ export default function CanteensSection({ theme, canteens, devices, onSave, onCr
   const [idTouched, setIdTouched] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const formRef = useRef(null);
   const tile = theme.element_first_color;
   const text = theme.text_first_color;
   const muted = theme.text_second_color;
@@ -30,12 +30,18 @@ export default function CanteensSection({ theme, canteens, devices, onSave, onCr
 
   const finalId = idTouched ? id : slugify(name);
 
+  // Форма вздрагивает при каждой ошибке и остаётся той же: курсор в поле не теряется
+  const fail = (message) => {
+    setError(message);
+    if (!calm()) gsap.fromTo(formRef.current, { x: 0 }, { keyframes: { x: [0, -8, 8, -5, 5, 0] }, duration: 0.35, clearProps: 'x' });
+  };
+
   const create = async () => {
     const cap = Number(capacity);
-    if (!name.trim()) return setError('Введите название');
-    if (!cap || cap < 1) return setError('Укажите вместимость — число мест');
-    if (!/^[a-z0-9-]{2,40}$/.test(finalId)) return setError('ID: только латиница, цифры и дефис');
-    if (canteens.some((c) => c.id === finalId)) return setError('Столовая с таким ID уже есть');
+    if (!name.trim()) return fail('Введите название');
+    if (!cap || cap < 1) return fail('Укажите вместимость — число мест');
+    if (!/^[a-z0-9-]{2,40}$/.test(finalId)) return fail('ID: только латиница, цифры и дефис');
+    if (canteens.some((c) => c.id === finalId)) return fail('Столовая с таким ID уже есть');
     setError('');
     setBusy(true);
     try {
@@ -114,31 +120,14 @@ export default function CanteensSection({ theme, canteens, devices, onSave, onCr
       {!onlyForm && <div className={styles.sectionTitle} style={{ color: text }}>Новая столовая</div>}
       {onlyForm && (
         // Живое превью: так столовая появится в меню и на дашборде
-        <motion.div className={`${a.tile} ${a.tileHero} ${a.newPreview}`} layout transition={{ duration: 0.3, ease: EASE }}>
+        <div className={`${a.tile} ${a.tileHero} ${a.newPreview}`}>
           <small className={a.tileLabel}>Превью</small>
-          <AnimatePresence mode="popLayout" initial={false}>
-            <motion.b
-              key={name.trim() || '—'}
-              className={a.newPreviewName}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.2, ease: EASE }}
-            >
-              {name.trim() || 'Новая столовая'}
-            </motion.b>
-          </AnimatePresence>
+          <b className={a.newPreviewName}>{name.trim() || 'Новая столовая'}</b>
           <span className={a.heroLevel}>0 из {Number(capacity) || '—'} мест · свободно</span>
           <span className={a.newPreviewLink}>/canteen?id={finalId || '…'}</span>
-        </motion.div>
+        </div>
       )}
-      <motion.div
-        className={styles.devCard}
-        style={{ background: tile }}
-        key={error ? `e-${error}` : 'form'}
-        animate={error ? { x: [0, -8, 8, -5, 5, 0] } : { x: 0 }}
-        transition={{ duration: 0.35 }}
-      >
+      <div ref={formRef} className={styles.devCard} style={{ background: tile }}>
         <div className={styles.formRow}>
           <label>
             <small style={{ color: muted }}>Название</small>
@@ -166,7 +155,7 @@ export default function CanteensSection({ theme, canteens, devices, onSave, onCr
           <AdminIcon name="plus" size={18} />
           {busy ? 'Создаю…' : 'Создать столовую'}
         </button>
-      </motion.div>
+      </div>
     </>
   );
 }

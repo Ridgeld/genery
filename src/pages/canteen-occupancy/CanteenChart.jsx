@@ -1,8 +1,7 @@
 import { useMemo, useState } from 'react';
 import styles from './CanteenOccupancy.module.scss';
 import { CLOSE_HOUR, OPEN_HOUR, fmtTime, predictAt, valueAt } from './canteenStats.js';
-import { motion, useReducedMotion } from 'framer-motion';
-import { EASE } from './motion.jsx';
+import { useReveal } from './motion.jsx';
 
 const W = 340;
 const H = 200;
@@ -14,7 +13,6 @@ const END = CLOSE_HOUR * 60;
 // typical — { occ: [25] } или null; todayOcc — массив [25] за сегодня или null.
 export default function CanteenChart({ theme, accent, capacity, typical, todayOcc, now, occupied, isToday }) {
   const [hover, setHover] = useState(null);
-  const reduce = useReducedMotion();
 
   const geo = useMemo(() => {
     let maxV = capacity;
@@ -48,6 +46,8 @@ export default function CanteenChart({ theme, accent, capacity, typical, todayOc
   if (showNow && typical) {
     for (let m = now; m <= Math.min(now + 120, END); m += 10) fcPts.push([m, predictAt(typical, occupied, now, m)]);
   }
+
+  const todayLine = useReveal(todayPts.length > 1);
 
   const muted = theme.text_second_color;
   const grid = [0, 0.5, 1].map((f) => Math.round(capacity * f));
@@ -99,7 +99,7 @@ export default function CanteenChart({ theme, accent, capacity, typical, todayOc
 
         {typPts.length > 1 && (
           <>
-            <motion.path d={area(typPts)} fill={muted} fillOpacity={isToday ? 0.05 : 0.1} initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6 }} />
+            <path d={area(typPts)} fill={muted} fillOpacity={isToday ? 0.05 : 0.1} />
             <path
               d={line(typPts)}
               fill="none"
@@ -113,20 +113,10 @@ export default function CanteenChart({ theme, accent, capacity, typical, todayOc
         )}
 
         {todayPts.length > 1 && (
-          <>
-            <motion.path d={area(todayPts)} fill="url(#todayArea)" initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8, delay: 0.5 }} />
-            <motion.path
-              d={line(todayPts)}
-              fill="none"
-              stroke={accent}
-              strokeWidth="2.8"
-              strokeLinejoin="round"
-              strokeLinecap="round"
-              initial={reduce ? false : { pathLength: 0 }}
-              animate={{ pathLength: 1 }}
-              transition={{ duration: 1.2, ease: EASE }}
-            />
-          </>
+          <g ref={todayLine}>
+            <path d={area(todayPts)} fill="url(#todayArea)" />
+            <path d={line(todayPts)} fill="none" stroke={accent} strokeWidth="2.8" strokeLinejoin="round" strokeLinecap="round" />
+          </g>
         )}
 
         {fcPts.length > 1 && (

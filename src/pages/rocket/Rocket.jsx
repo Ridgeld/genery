@@ -2,7 +2,7 @@ import React, { useContext, useEffect, useRef, useState } from 'react';
 import styles from './Rocket.module.scss';
 import { ElementContext } from '../../providers/ElementProvider.jsx';
 import ScoreContainer from '../../components/score-container/ScoreContainer.jsx'
-import { motion , AnimatePresence} from 'framer-motion';
+import { BASE, EASE_IN, EASE_OUT, SLOW, calm, gsap } from '../../motion/core.js';
 import Coin from '../../components/coin/Coin.jsx';
 import { db } from '../../../firebase.js';
 import { doc, getDoc, updateDoc } from 'firebase/firestore';
@@ -27,32 +27,18 @@ function Rocket(){
         isShow: false,
         text: ''
     });
-    const [variants, setVariants] = useState({});
+    const rocketRef = useRef();
     const navigateTo = useNavigate()
 
+    // Ракета улетает вправо вверх, а к новой ставке возвращается
     useEffect(() => {
-        const updateVariants = () => {
-          if (window.innerWidth > 700) {
-            setVariants({
-              stop: { right: -100, top: 30 },
-              fly: { right: -600, top: -60},
-            });
-          } else {
-            setVariants({
-              stop: { right: -20, top: 120 },
-              fly: { right: -150, top: 60 },
-            });
-          }
-        };
-    
-        updateVariants();
-    
-        window.addEventListener('resize', updateVariants);
-    
-        return () => {
-          window.removeEventListener('resize', updateVariants);
-        };
-      }, []);
+        const wide = window.innerWidth > 700;
+        const away = wide ? { x: 500, y: -90 } : { x: 130, y: -60 };
+        const tween = gsap.to(rocketRef.current, {
+            ...(isFly ? away : { x: 0, y: 0 }), duration: calm() ? 0 : isFly ? SLOW : BASE, ease: isFly ? EASE_IN : EASE_OUT,
+        });
+        return () => tween.kill();
+    }, [isFly]);
 
     const canvasRef = useRef();
 
@@ -275,15 +261,9 @@ function Rocket(){
                     <div className={styles['track']}>
                         <canvas ref={canvasRef} className={styles['track-bg']}></canvas>
                     </div>
-                    <motion.div 
-                        variants={variants}
-                        animate={isFly ? "fly" : "stop"}
-                        className={styles['rocket']}
-                        transition={{
-                            duration: 0.3
-                        }}>
+                    <div ref={rocketRef} className={styles['rocket']}>
                         <img src='rocket.png'/>
-                    </motion.div>
+                    </div>
                     <div className={styles['cloud-container']}>
                         <div className={styles['cloud']}>
                             <img  src='cloud_1.png'/>

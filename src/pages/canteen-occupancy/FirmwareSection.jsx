@@ -2,8 +2,7 @@ import { useState } from 'react';
 import styles from './CanteenOccupancy.module.scss';
 import AdminIcon from './AdminIcons.jsx';
 import a from './AdminDashboard.module.scss';
-import { motion } from 'framer-motion';
-import { AnimatedNumber, EASE, Pulse, Ring } from './motion.jsx';
+import { AnimatedNumber, Bar, Pulse, Ring } from './motion.jsx';
 
 import { C } from './themeColors.js';
 
@@ -96,13 +95,7 @@ export default function FirmwareSection({ theme, latest, devices, onPublish, onT
           {devices.length > 0 && (
             <div className={a.segBar} aria-label={`Обновлены ${updated.length}, ожидают ${waiting.length}, ошибки ${failed.length}`}>
               {[[updated.length, GREEN], [waiting.length, 'var(--accent)'], [failed.length, RED]].map(([n, c], i) => (n > 0 ? (
-                <motion.i
-                  key={i}
-                  style={{ background: c, flexGrow: n }}
-                  initial={{ scaleX: 0 }}
-                  animate={{ scaleX: 1 }}
-                  transition={{ duration: 0.8, delay: 0.15 * i, ease: EASE }}
-                />
+                <Bar key={i} value={1} delay={0.15 * i} style={{ background: c, flexGrow: n }} />
               ) : null))}
             </div>
           )}

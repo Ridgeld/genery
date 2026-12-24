@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 import styles from './CanteenOccupancy.module.scss';
 import AdminIcon from './AdminIcons.jsx';
-import { AnimatePresence, motion } from 'framer-motion';
-import { EASE } from './motion.jsx';
+import { Motion, Presence } from '../../motion/Motion.jsx';
+import { Row } from './motion.jsx';
 
 const Avatar = ({ photo, name, theme }) => (
   photo
@@ -38,17 +38,9 @@ export default function AdminsSection({ theme, admins, myUid, canteens = [], use
   return (
     <>
       <div className={styles.devCard} style={{ background: tile }}>
-        <AnimatePresence initial={false}>
+        <Presence enter={false}>
         {admins.map((a, i) => (
-          <motion.div
-            key={a.id}
-            layout
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.3, ease: EASE }}
-            style={{ overflow: 'hidden', ...(i ? { borderTop: '1px solid rgba(127,127,140,.16)' } : {}) }}
-          >
+          <Row key={a.id} gap={12} style={i ? { borderTop: '1px solid rgba(127,127,140,.16)' } : undefined}>
           <div className={styles.personRow}>
             <Avatar photo={a.photo} name={a.name} theme={theme} />
             <div className={styles.devTitle}>
@@ -103,9 +95,9 @@ export default function AdminsSection({ theme, admins, myUid, canteens = [], use
               })}
             </div>
           )}
-          </motion.div>
+          </Row>
         ))}
-        </AnimatePresence>
+        </Presence>
       </div>
 
       <div className={styles.sectionTitle} style={{ color: text }}>Добавить администратора</div>
@@ -132,13 +124,7 @@ export default function AdminsSection({ theme, admins, myUid, canteens = [], use
         {results.map((u, i) => {
           const already = adminIds.has(u.uid);
           return (
-            <motion.div
-              key={u.uid}
-              className={styles.personRow}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.25, delay: i * 0.03, ease: EASE }}
-            >
+            <Motion key={u.uid} className={styles.personRow} from={{ opacity: 0, y: 6 }} delay={i * 0.03}>
               <Avatar photo={u.photo} name={u.name} theme={theme} />
               <div className={styles.devTitle}>
                 <b style={{ color: text }}>{u.name}</b>
@@ -156,7 +142,7 @@ export default function AdminsSection({ theme, admins, myUid, canteens = [], use
                   {busy === u.uid ? '…' : 'Сделать'}
                 </button>
               )}
-            </motion.div>
+            </Motion>
           );
         })}
       </div>

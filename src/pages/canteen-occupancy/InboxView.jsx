@@ -4,16 +4,8 @@ import Icon from './AdminIcons.jsx';
 import { SENSOR_TEXT, SignalBars, ago, isOnline, sensorState } from './CanteenDashboard.jsx';
 
 import { C } from './themeColors.js';
-import { AnimatePresence, motion } from 'framer-motion';
-import { EASE } from './motion.jsx';
-
-// Карточка уходит из списка: сжимается по высоте и уезжает вправо
-const LEAVE = {
-  initial: { opacity: 0, y: 8 },
-  animate: { opacity: 1, y: 0, transition: { duration: 0.35, ease: EASE } },
-  exit: { opacity: 0, x: 40, height: 0, transition: { duration: 0.3, ease: EASE } },
-  style: { overflow: 'hidden' },
-};
+import { Presence } from '../../motion/Motion.jsx';
+import { Row } from './motion.jsx';
 
 const GREEN = C.ok;
 const RED = C.bad;
@@ -122,9 +114,9 @@ export default function InboxView({ theme, devices, canteens, claims = [], allDe
             <small>без подтверждения они не отправляют данные</small>
           </div>
           <div className={s.devList}>
-            <AnimatePresence initial={false}>
+            <Presence enter={false}>
               {claims.map((c) => (
-                <motion.div key={c.id} layout {...LEAVE}>
+                <Row key={c.id} gap={10} exit={{ x: 40 }}>
                   <ClaimCard
                     theme={theme}
                     c={c}
@@ -133,9 +125,9 @@ export default function InboxView({ theme, devices, canteens, claims = [], allDe
                     onAccept={() => onAcceptClaim(c)}
                     onReject={() => onRejectClaim(c)}
                   />
-                </motion.div>
+                </Row>
               ))}
-            </AnimatePresence>
+            </Presence>
           </div>
         </div>
       )}
@@ -154,13 +146,13 @@ export default function InboxView({ theme, devices, canteens, claims = [], allDe
       ) : (
         <div className={s.card}>
           <div className={s.devList}>
-            <AnimatePresence initial={false}>
+            <Presence enter={false}>
               {devices.map((d) => (
-                <motion.div key={d.id} layout {...LEAVE}>
+                <Row key={d.id} gap={10} exit={{ x: 40 }}>
                   <PendingCard theme={theme} d={d} canteens={canteens} onConnect={onConnect} />
-                </motion.div>
+                </Row>
               ))}
-            </AnimatePresence>
+            </Presence>
           </div>
         </div>
       )}
