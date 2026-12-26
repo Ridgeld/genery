@@ -9,7 +9,9 @@ import themes from './Themes.js';
 import ThemeBody from './ThemeBody.jsx';
 
 import { collection, doc, getDoc, onSnapshot, query, setDoc } from 'firebase/firestore';
+import { signOut } from 'firebase/auth';
 import { db } from '../../../firebase.js';
+import AlertNotification from '../../components/notifictions/AlertNotification/AlertNotification.jsx';
 import SlipNotification from '../../components/notifictions/SlipNotification/SlipNotification.jsx';
 import { useNavigate } from 'react-router-dom';
 
@@ -20,7 +22,8 @@ function Settings(){
 
     console.log(`Состояние из хранилища ${storedCensor}`)
 
-    const { authUser } = useAuth();
+    const { authUser, ga } = useAuth();
+    const [isAskingSignOut, setIsAskingSignOut] = useState(false);
 
     const [userThemes, setUserThemes] = useState([]);
     const [slipData, setSlipData] = useState({
@@ -133,6 +136,14 @@ function Settings(){
             <SlipNotification
                 text={slipData.text}
                 isShow={slipData.isShow}/>
+            <AlertNotification
+                isShow={isAskingSignOut}
+                title='Выйти из аккаунта?'
+                text='Чтобы вернуться, понадобятся email и пароль'
+                firstButtonName='Остаться'
+                secondButtonName='Выйти'
+                firstButtonOnClick={() => setIsAskingSignOut(false)}
+                secondButtonOnClick={() => signOut(ga)}/>
             {settings.map((elements) => (
                 <div className={styles['category-container']}
                     style={{
@@ -250,6 +261,14 @@ function Settings(){
                     </div>
                 </div>
             </div>
+            <button className={styles['sign-out']}
+                style={{
+                    color: theme.text_first_color,
+                    background: theme.element_first_color
+                }}
+                onClick={() => setIsAskingSignOut(true)}>
+                Выйти из аккаунта
+            </button>
         </div>
 
     )

@@ -64,6 +64,11 @@ const isTile = (i) => i && typeof i.id === 'string';
 /** Сохранённая раскладка; [], если главную ещё не открывали */
 export const getLayout = () => [readJson(LAYOUT_KEY), readJson(PENDING_KEY)]
     .flatMap((list) => (Array.isArray(list) ? list.filter(isTile) : []));
+/** Размер плитки виджета на главном экране или в папке; undefined, если её там нет */
+export const homeSizeOf = (type) => {
+    const id = widgetId(type);
+    return [...getLayout(), ...(folderWith(id)?.items || [])].find((i) => i.id === id)?.size;
+};
 /** Заменяет раскладку: пришли изменения с другого устройства */
 export const replaceLayout = (items) => saveLayout(items.filter(isTile).map(({ id, size }) => (size ? { id, size } : { id })), { replaced: true });
 

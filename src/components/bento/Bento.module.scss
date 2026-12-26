@@ -1,0 +1,286 @@
+// Экраны входа и профиля по макету docs/design/mockups/auth-profile. Без теней: плитки разделяет цвет.
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@700&display=swap');
+
+$grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .34 -.1'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+$ink: #121316;
+
+// Цвета и основа: нужны странице и шторке, которая живёт вне страницы
+.theme {
+    --bg: #ECEDEF;
+    --card: #F4F5F7;
+    --line: #FFFFFF;
+    --chip: #FFFFFF;
+    --ink: #121316;
+    --muted: #62656F;
+    --field: #E3E5E9;
+    --error: #C21F33;
+    --focus: #0038FF;
+    --soft: #DDE6FF;
+    --nav: #121316;
+
+    background: var(--bg);
+    color: var(--ink);
+
+    // Нулевая специфичность: у плиток виджетов свои шрифты
+    :where(&, & *) { font-family: 'Noto Sans', sans-serif; }
+
+    // Старые экраны красят заголовки глобально
+    h1, h2 { color: inherit; }
+    button { border: none; cursor: pointer; }
+    button:disabled { cursor: default; }
+    button:focus-visible, a:focus-visible { outline: 3px solid #299CFF; outline-offset: 2px; }
+}
+.dark {
+    --bg: #0A0B10;
+    --card: #15161C;
+    --line: #2A2B34;
+    --chip: #1C1C23;
+    --ink: #FFFFFF;
+    --muted: #A0A2AD;
+    --field: #24252D;
+    --error: #FF8A97;
+    --focus: #299CFF;
+    --soft: #1A2347;
+    --nav: #24252D;
+}
+.page {
+    position: absolute;
+    inset: 0;
+    z-index: 7;
+    overflow-y: auto;
+}
+
+.column {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+    max-width: 560px;
+    min-height: 100%;
+    margin: 0 auto;
+    padding: 10px 10px calc(10px + env(safe-area-inset-bottom));
+}
+.withNav { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+
+.icon {
+    display: block;
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.iconButton {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 50%;
+    background: var(--chip);
+    color: inherit;
+}
+
+/* ---------- плитки ----------
+   На экране одна яркая плитка, главная. Остальные нейтральные, иначе пестрит */
+.tile {
+    position: relative;
+    box-sizing: border-box;
+    border-radius: 30px;
+    padding: 20px;
+    color: $ink;
+    text-align: left;
+}
+.blue { background: $grain, linear-gradient(160deg, #0038FF 0%, #0062FF 45%, #0091FF 100%); color: #FFFFFF; }
+.soft { background: var(--soft); color: var(--ink); }
+.plain { background: var(--chip); color: var(--ink); }
+
+.title {
+    margin: 0;
+    font-size: 52px;
+    font-weight: 700;
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+/* Плитка-ссылка в одну строку: подпись, действие, глиф */
+.row {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    min-height: 82px;
+    padding: 14px 22px;
+
+    span { min-width: 0; }
+    small { display: block; font-size: 14px; font-weight: 500; line-height: 1.35; }
+    b { display: block; font-size: 22px; font-weight: 700; line-height: 1.3; letter-spacing: -0.02em; }
+    > svg { flex: none; width: 34px; height: 34px; }
+}
+
+/* ---------- форма ---------- */
+.card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px;
+    border: 4px solid var(--line);
+    border-radius: 34px;
+    background: var(--card);
+
+    // Пустые места под сообщения остаются в разметке для чтения с экрана, но не занимают отступ
+    > [role]:empty { position: absolute; }
+}
+.field {
+    position: relative;
+    padding: 9px 18px 10px;
+    border: 2px solid transparent;
+    border-radius: 22px;
+    background: var(--field);
+    cursor: text;
+
+    &:focus-within { border-color: var(--focus); }
+
+    label { display: block; color: var(--muted); font-size: 13px; font-weight: 500; line-height: 1.35; }
+    input, textarea {
+        display: block;
+        box-sizing: border-box;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        border: none;
+        outline: none;
+        background: transparent;
+        color: var(--ink);
+        caret-color: var(--focus);
+        font-size: 17px;
+        font-weight: 500;
+        line-height: 1.35;
+        resize: none;
+        overflow: hidden;
+    }
+    ::placeholder { color: var(--muted); opacity: 1; font-weight: 500; }
+    // Автозаполнение Chrome красит поле в свой цвет
+    input:-webkit-autofill { -webkit-text-fill-color: var(--ink); transition: background-color 9999s; }
+}
+.withButton { padding-right: 56px; }
+.invalid:not(:focus-within) { border-color: var(--error); }
+.reveal {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    margin-top: -22px;
+    background: none;
+}
+
+.mainButton {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    height: 60px;
+    padding: 6px 6px 6px 24px;
+    border-radius: 30px;
+    background: var(--ink);
+    color: var(--bg);
+
+    b { font-size: 18px; font-weight: 600; }
+    i {
+        display: grid;
+        place-items: center;
+        width: 76px;
+        height: 48px;
+        border-radius: 24px;
+        background: $grain, radial-gradient(ellipse at 50% 60%, #0062FF, #299CFF 75%);
+        color: #FFFFFF;
+    }
+}
+.spinner {
+    width: 20px;
+    height: 20px;
+    border: 3px solid rgba(255, 255, 255, 0.4);
+    border-top-color: #FFFFFF;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes blink { 50% { opacity: 0.4; } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: blink 1.6s ease infinite; } }
+
+.error {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 6px 10px 4px;
+    color: var(--error);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.35;
+
+    svg { flex: none; }
+}
+
+/* ---------- шторка ---------- */
+.backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.5);
+}
+.sheet {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 560px;
+    max-height: 90dvh;
+    overflow-y: auto;
+    padding: 10px 10px calc(10px + env(safe-area-inset-bottom));
+    border-radius: 34px 34px 0 0;
+    background: var(--card);
+}
+.sheetHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 0 10px 12px;
+    touch-action: none; // за шапку шторку тянут вниз
+
+    h2 { margin: 0; font-size: 22px; font-weight: 700; line-height: 1.3; letter-spacing: -0.02em; }
+}
+
+/* ---------- навигация ---------- */
+.nav {
+    position: fixed;
+    right: 10px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    left: 10px;
+    z-index: 2;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 540px;
+    height: 64px;
+    margin: 0 auto;
+    padding: 0 8px;
+    border-radius: 32px;
+    background: var(--nav);
+    color: #FFFFFF;
+
+    a { display: grid; place-items: center; width: 56px; height: 48px; border-radius: 24px; color: inherit; }
+    .active { background: #FFFFFF; color: $ink; }
+}

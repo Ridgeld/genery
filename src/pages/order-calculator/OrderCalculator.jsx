@@ -1,121 +1,115 @@
-import React, { useContext, useEffect, useState } from 'react';
-import { ElementContext } from '../../providers/ElementProvider.jsx';
-import styles from './OrderCalculator.module.scss';
-import '../../themes/default.scss';
+import React, { useCallback, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-
-const PREDEFINED_ITEMS = [
-    { name: 'Шаурма классика', defaultPrice: 200, color: '#FF5733' },
-    { name: '4 сыра', defaultPrice: 275, color: '#ffbb00' },
-    { name: 'Запеченная', defaultPrice: 220, color: '#C70039' },
-    { name: 'Ассорти', defaultPrice: 250, color: '#900C3F' },
-    { name: 'Бургер с курицей', defaultPrice: 180, color: '#f9e7aa' },
-    { name: 'Сэндвич', defaultPrice: 150, color: '#fb510e' }
-];
+import { BentoPage, IconButton, cx } from '../../components/bento/Bento.jsx';
+import Icon from '../../components/bento/icons.jsx';
+import bento from '../../components/bento/Bento.module.scss';
+import Glyph from '../../components/widgets/custom/Glyph.jsx';
+import { formatNumber, plural } from '../../components/widgets/custom/data.js';
+import OwnDishes from './OwnDishes.jsx';
+import { MENU, addDish, changeCount, changePrice, countDish, loadDishes, saveDishes, totalsOf, updateLines } from './order.js';
+import styles from './OrderCalculator.module.scss';
 
 function OrderCalculator() {
-    const { theme, setElementColors } = useContext(ElementContext);
     const navigateTo = useNavigate();
-    const [orderItems, setOrderItems] = useState([]);
+    const [lines, setLines] = useState([]);
+    const [dishes, setDishes] = useState(loadDishes); // свои блюда
+    const [isOwnOpen, setIsOwnOpen] = useState(false);
+    const { count, price, litres } = totalsOf(lines);
+    const closeOwn = useCallback(() => setIsOwnOpen(false), []);
 
-    useEffect(() => {
-        setElementColors({
-            iconColor: theme.icon_color,
-            titleColor: theme.text_first_color,
-            showArrow: true,
-            arrowColor: theme.text_first_color,
-            arrowLink: () => navigateTo('/menu'),
-            isHeaderBackground: true,
-            headerBackground: theme.background_color,
-            isHeader: true,
-            isFooter: true,
-            footerBackground: theme.background_color,
-            activeElementIndex: 0,
-            background: theme.background_color
-        });
-        document.body.style.background = theme.background_color;
-    }, [theme, setElementColors, navigateTo]);
-
-    const addItem = (item) => {
-        setOrderItems([...orderItems, { id: Date.now() + Math.random(), name: item.name, price: item.defaultPrice, color: item.color }]);
+    const changeDishes = (next) => {
+        setDishes(next);
+        saveDishes(next);
     };
-
-    const removeItem = (id) => {
-        setOrderItems(orderItems.filter(item => item.id !== id));
+    // Новое блюдо сразу попадает и в меню, и в чек: ради этого его и вводят
+    const createDish = (dish) => {
+        changeDishes([...dishes, dish]);
+        setLines((list) => addDish(list, dish));
+        closeOwn();
     };
-
-    const updatePrice = (id, newPrice) => {
-        setOrderItems(orderItems.map(item => item.id === id ? { ...item, price: newPrice } : item));
+    const updateDish = (dish) => {
+        const before = dishes.find((d) => d.id === dish.id);
+        changeDishes(dishes.map((d) => (d.id === dish.id ? dish : d)));
+        setLines((list) => updateLines(list, before, dish));
     };
-
-    const totalPrice = orderItems.reduce((acc, item) => acc + (Number(item.price) || 0), 0);
-
-    const minDrinks = orderItems.length > 0 ? (orderItems.length * 0.5).toFixed(1) : 0;
-    const maxDrinks = orderItems.length > 0 ? (orderItems.length * 0.8).toFixed(1) : 0;
-    const drinksRecommendation = orderItems.length > 0 ? `${minDrinks} - ${maxDrinks} литра` : '0 литров';
 
     return (
-        <div className={styles.container}>
-            <div className={styles.headerTitle} style={{ color: theme.text_first_color }}>
-                Добавить в заказ:
-            </div>
-            <div className={styles.addButtonsBlock}>
-                {PREDEFINED_ITEMS.map((item, idx) => (
-                    <button 
-                        key={idx} 
-                        className={styles.addButton} 
-                        style={{ background: theme.block_first_color, color: theme.text_first_color, borderColor: theme.block_border_color }}
-                        onClick={() => addItem(item)}
-                    >
-                        {item.name}
-                    </button>
-                ))}
-            </div>
+        <BentoPage as='main' nav='home'>
+            <header className={styles.header}>
+                <IconButton icon='back' label='Назад' onClick={() => navigateTo('/menu')}/>
+                <h1>Калькулятор заказа</h1>
+                {count > 0 && <IconButton icon='trash' label='Очистить чек' onClick={() => setLines([])}/>}
+            </header>
 
-            <div className={styles.receiptContainer}>
-                {orderItems.length > 0 ? (
-                    orderItems.map((item) => (
-                        <div key={item.id} className={styles.lessonBody} style={{ background: theme.element_first_color }}>
-                            <div className={styles.lessonCircle} style={{ background: item.color || theme.first_color }}>
-                                <svg width="11" height="11" viewBox="0 0 11 11" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M5.5 0L11 11H0L5.5 0Z" fill="#fff"/>
-                                </svg>
-                            </div>
-                            <div className={styles.lessonInfo}>
-                                <div className={styles.lessonName} style={{ color: theme.text_first_color }}>{item.name}</div>
-                            </div>
-                            <div className={styles.priceEditContainer}>
-                                <input 
-                                    type="number" 
-                                    className={styles.priceInput} 
-                                    style={{ color: theme.text_first_color, borderBottomColor: theme.text_third_color }}
-                                    value={item.price} 
-                                    onChange={(e) => updatePrice(item.id, e.target.value)}
-                                />
-                                <span style={{ color: theme.text_first_color }}>с</span>
-                            </div>
-                            <button className={styles.removeBtn} onClick={() => removeItem(item.id)} style={{ color: theme.text_first_color }}>
-                                ✕
-                            </button>
+            <section className={cx(bento.tile, bento.blue, styles.total)} aria-live='polite' data-tile>
+                <Glyph name='sparkle'/>
+                <small>{count > 0 ? `Итого за ${count} ${plural(count, ['позицию', 'позиции', 'позиций'])}` : 'Итого'}</small>
+                <strong className={price > 999999 ? styles.long : undefined}>{formatNumber(price)} с</strong>
+                <p>{count > 0 ? `Сушняка на всех: ${litres.map(formatNumber).join('–')} л` : 'Выбери, что закажете'}</p>
+            </section>
+
+            <div className={styles.menu} data-tile>
+                {[...MENU, ...dishes].map((dish) => {
+                    const added = countDish(lines, dish.name);
+                    return (
+                        <button
+                            key={dish.name}
+                            type='button'
+                            className={cx(bento.plain, styles.dish)}
+                            aria-label={`Добавить: ${dish.name}, ${dish.price} с${added ? `, в чеке ${added}` : ''}`}
+                            onClick={() => setLines((list) => addDish(list, dish))}>
+                            <span><b>{dish.name}</b><small>{formatNumber(dish.price)} с</small></span>
+                            <i className={added ? styles.added : undefined}>{added || <Icon name='plus'/>}</i>
+                        </button>
+                    );
+                })}
+                <button type='button' className={cx(styles.dish, styles.own)} onClick={() => setIsOwnOpen(true)}>
+                    <span>
+                        <b>{dishes.length ? 'Свои блюда' : 'Своё блюдо'}</b>
+                        <small>{dishes.length ? 'Добавить или изменить' : 'Название и цена'}</small>
+                    </span>
+                    <Icon name={dishes.length ? 'pencil' : 'plus'}/>
+                </button>
+            </div>
+            <OwnDishes
+                open={isOwnOpen}
+                dishes={dishes}
+                onCreate={createDish}
+                onUpdate={updateDish}
+                onDelete={(id) => changeDishes(dishes.filter((d) => d.id !== id))}
+                onClose={closeOwn}/>
+
+            <section className={cx(bento.card, styles.receipt)} aria-label='Чек' data-tile>
+                {lines.length === 0 && <p className={styles.empty}>Чек пуст. Нажми на блюдо, чтобы добавить его</p>}
+                {lines.map((line) => (
+                    <div key={line.id} className={styles.line}>
+                        <b>{line.name}</b>
+                        <label className={styles.price}>
+                            <input
+                                type='text'
+                                inputMode='numeric'
+                                aria-label={`Цена за штуку: ${line.name}`}
+                                value={line.price || ''}
+                                placeholder='0'
+                                onFocus={(e) => e.target.select()}
+                                onChange={(e) => setLines((list) => changePrice(list, line.id, e.target.value))}/>
+                            <span>с</span>
+                        </label>
+                        <div className={styles.stepper}>
+                            <IconButton
+                                icon={line.count > 1 ? 'minus' : 'trash'}
+                                label={line.count > 1 ? `Убрать одну: ${line.name}` : `Удалить из чека: ${line.name}`}
+                                onClick={() => setLines((list) => changeCount(list, line.id, -1))}/>
+                            <span>{line.count}</span>
+                            <IconButton
+                                icon='plus'
+                                label={`Ещё одна: ${line.name}`}
+                                onClick={() => setLines((list) => changeCount(list, line.id, 1))}/>
                         </div>
-                    ))
-                ) : (
-                    <div className={styles.infoBody} style={{ color: theme.text_first_color }}>
-                        Ваш чек пуст
                     </div>
-                )}
-            </div>
-
-            <div className={styles.totalContainer} style={{ background: theme.element_first_color, color: theme.text_first_color }}>
-                <div className={styles.totalText}>Итого:</div>
-                <div className={styles.totalValue}>{totalPrice} с</div>
-            </div>
-
-            <div className={styles.drinksContainer} style={{ background: theme.block_third_color }}>
-                <div className={styles.drinksTitle} style={{ color: theme.text_first_color }}>Рекомендуемый объем сушняка</div>
-                <div className={styles.drinksValue} style={{ color: theme.text_first_color }}>{drinksRecommendation}</div>
-            </div>
-        </div>
+                ))}
+            </section>
+        </BentoPage>
     );
 }
 

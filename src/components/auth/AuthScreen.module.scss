@@ -1,0 +1,80 @@
+.hero {
+    flex: 1 1 250px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 250px;
+    overflow: hidden;
+
+    p { margin: 10px 0 0; font-size: 16px; font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; }
+}
+.withContent {
+    flex: 1 0 auto;
+    gap: 12px;
+
+    h1 { font-size: 40px; }
+}
+.logo {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    svg { width: 20px; height: 20px; }
+    span { font-family: 'DM Sans', sans-serif; font-size: 20px; font-weight: 700; line-height: 1.3; letter-spacing: -0.02em; }
+}
+// Глиф сжимается вместе с плиткой, поэтому не наезжает на заголовок
+.glyph {
+    flex: 0 1 150px;
+    align-self: flex-end;
+    min-height: 0;
+    margin-bottom: auto;
+
+    svg { display: block; width: 150px; height: 100%; }
+}
+
+.done {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 6px 10px 4px;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.35;
+
+    svg { flex: none; }
+}
+
+.textButton {
+    align-self: flex-end;
+    height: 44px;
+    padding: 0 12px;
+    border-radius: 22px;
+    background: none;
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 600;
+}
+
+/* ---------- выбор аватара ---------- */
+.avatars { display: flex; gap: 10px; }
+.chosen {
+    box-sizing: border-box;
+    width: 112px;
+    height: 112px;
+    border: 4px solid #FFFFFF;
+    border-radius: 26px;
+    background: #FFFFFF;
+    object-fit: cover;
+}
+.options {
+    display: grid;
+    grid-template-columns: repeat(3, 48px);
+    gap: 8px;
+    align-content: space-between;
+
+    button { width: 48px; height: 48px; padding: 0; border-radius: 16px; background: var(--field); }
+    img { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+    .shuffle { background: var(--ink); color: var(--bg); }
+}

@@ -3,7 +3,7 @@ import styles from './Input.module.scss'
 import { ElementContext } from "../../providers/ElementProvider";
 import themes from "../../themes/Themes";
 
-function Input({type, placeholder, onInputChange, backgroundColor, textColor, }){
+function Input({type, placeholder, onInputChange, backgroundColor, textColor, autoComplete}){
     const { theme, elementColors, setElementColors } = useContext(ElementContext);
     const [showPassword, setShowPassword] = useState(false);
 
@@ -43,6 +43,8 @@ function Input({type, placeholder, onInputChange, backgroundColor, textColor, })
                 className={styles['input-inside']}
                 type={type} 
                 placeholder={placeholder} 
+                autoComplete={autoComplete}
+                aria-label={placeholder}
                 onChange={onInputChange} 
                 style={{
                     backgroundColor: backgroundColor,
@@ -63,6 +65,8 @@ function Input({type, placeholder, onInputChange, backgroundColor, textColor, })
                     className={styles['input-inside']}
                     type={showPassword ? "text" : "password"} 
                     placeholder={placeholder} 
+                    autoComplete={autoComplete}
+                    aria-label={placeholder}
                     onChange={onInputChange} 
                     style={{
                         backgroundColor: backgroundColor,
@@ -75,6 +79,8 @@ function Input({type, placeholder, onInputChange, backgroundColor, textColor, })
                     onBlur={() => setIsFocused(false)}
                 />
                 <button 
+                    type="button"
+                    aria-label={showPassword ? 'Скрыть пароль' : 'Показать пароль'}
                     key={''}
                     className={styles['show-button']}
                     onClick={toggleShowPassword}>
